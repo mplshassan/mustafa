@@ -8,7 +8,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Mustafa Hassan">
 <meta property="og:description" content="Data science student at the University of Minnesota. Small, curiosity-driven data apps.">
-<meta name="twitter:card" content="summary">
+<meta property="og:url" content="https://mplshassan.surge.sh/">
+<meta property="og:image" content="https://mplshassan.surge.sh/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://mplshassan.surge.sh/og-image.png">
+<link rel="canonical" href="https://mplshassan.surge.sh/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
@@ -214,6 +220,11 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 @media (min-width: 760px) {
   body { font-size: 20px; }
   .fold-pill { font-size: 1.45rem; }
+  /* projects and résumé: pills sit in two columns, opened content drops full-width under its row of pills */
+  #projects:not([hidden]), #resume:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 16px; align-items: start; }
+  #projects > div, .fold { display: contents; }
+  .fold-h { width: 100%; margin-bottom: 14px; }
+  .dl { grid-column: 1 / -1; grid-row: 1; }
 }
 
 /* toggles off and reduced motion */
@@ -286,6 +297,7 @@ html[data-ca="off"] .fp-ring, html[data-ca="off"] .fp-glow, html[data-ca="off"] 
     </section>
 
     <section id="resume" tabindex="-1" hidden>
+      <p class="dl meta"><a href="/Mustafa_Hassan_Resume_2026.pdf" download>Download PDF</a></p>
       <h2>Education</h2>
       <p>University of Minnesota Twin Cities, Minneapolis, MN<br>B.S. in Data Science (Honors Program), minor in Mathematics. GPA 3.94/4.0. <span class="meta">Expected May 2028</span></p>
       <p class="meta">Coursework: Discrete Structures &amp; Algorithms, Practice of Database Systems, Linear Algebra</p>
@@ -408,7 +420,7 @@ html[data-ca="off"] .fp-ring, html[data-ca="off"] .fp-glow, html[data-ca="off"] 
   // internal links change the view without a page load
   document.addEventListener('click', function (e) {
     var a = e.target.closest ? e.target.closest('a') : null;
-    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+    if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
     var href = a.getAttribute('href');
     if (href && href.charAt(0) === '/') { e.preventDefault(); go(href); }
   });
@@ -427,7 +439,7 @@ html[data-ca="off"] .fp-ring, html[data-ca="off"] .fp-glow, html[data-ca="off"] 
     });
     document.title = (id === 'home' ? '' : id.charAt(0).toUpperCase() + id.slice(1) + ' – ') + 'Mustafa Hassan';
 
-    if (target) { setFold(target.querySelector('.fold'), true); target.scrollIntoView(); }
+    if (target) { setFold(target.querySelector('.fold'), true); (target.querySelector('.fold-pill') || target).scrollIntoView(); }
     else window.scrollTo(0, 0);
     setMenu(false);
     // move focus to the new section after a page change
@@ -557,6 +569,10 @@ html[data-ca="off"] .fp-ring, html[data-ca="off"] .fp-glow, html[data-ca="off"] 
       btn.firstChild.textContent = h.textContent;
       btn.addEventListener('click', function () { setFold(fold, !fold.classList.contains('open')); syncFolds(); });
       hh.appendChild(btn); fold.appendChild(hh); fold.appendChild(body);
+      // desktop grid slots: heads share a row, each body gets its own row beneath them
+      var gr = Math.floor(n / 2) * 3 + 1;
+      hh.style.gridColumn = n % 2 + 1; hh.style.gridRow = gr + 1;
+      body.style.gridColumn = '1 / -1'; body.style.gridRow = gr + 2 + n % 2;
       h.parentNode.replaceChild(fold, h);
     });
   });
