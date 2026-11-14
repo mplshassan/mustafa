@@ -30,7 +30,9 @@ section[hidden] { display: block !important; }
   --bg: #fbfbf9; --text: #1a1a1a; --muted: #6b6b66; --line: #d9d9d3; --link: #1a4fd6;
   --gold: #b8860b;
   --ca-a: rgba(255, 0, 90, .55); --ca-b: rgba(0, 190, 255, .55);
-  --dx: 1px; --dy: 0px; --on: 1;
+  --tr: rgba(255, 0, 80, .45); --tb: rgba(0, 140, 255, .45); --tg: rgba(0, 200, 120, .25);
+  --r1: rgb(0, 200, 255); --r2: rgb(255, 0, 150); --r3: rgb(255, 205, 0); --blend: multiply;
+  --glow: rgba(0, 0, 0, .06); --edge: rgba(0, 0, 0, .75);
   color-scheme: light;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
@@ -40,12 +42,18 @@ section[hidden] { display: block !important; }
   :root:not([data-theme="light"]) {
     --bg: #0c0c0b; --text: #ecebe6; --muted: #98978f; --line: #272725; --link: #7fa2ff; --gold: #b8860b;
     --ca-a: rgba(255, 40, 70, .75); --ca-b: rgba(0, 225, 255, .7);
+  --tr: rgba(255, 40, 70, .75); --tb: rgba(50, 100, 255, .75); --tg: rgba(0, 255, 140, .4);
+  --r1: rgb(255, 40, 70); --r2: rgb(0, 255, 140); --r3: rgb(50, 100, 255); --blend: screen;
+  --glow: rgba(255, 255, 255, .09); --edge: rgba(255, 255, 255, .85);
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0c0c0b; --text: #ecebe6; --muted: #98978f; --line: #272725; --link: #7fa2ff; --gold: #b8860b;
   --ca-a: rgba(255, 40, 70, .75); --ca-b: rgba(0, 225, 255, .7);
+  --tr: rgba(255, 40, 70, .75); --tb: rgba(50, 100, 255, .75); --tg: rgba(0, 255, 140, .4);
+  --r1: rgb(255, 40, 70); --r2: rgb(0, 255, 140); --r3: rgb(50, 100, 255); --blend: screen;
+  --glow: rgba(255, 255, 255, .09); --edge: rgba(255, 255, 255, .85);
   color-scheme: dark;
 }
 
@@ -129,19 +137,11 @@ nav a:hover, nav a:focus-visible { opacity: 1; }
 }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-/* chromatic aberration (js sets --dx and --dy from the cursor, --k is per-element strength) */
-a, h2 {
-  --k: 0; --fa: transparent; --fb: transparent;
-  text-shadow:
-    calc(var(--dx) * var(--k) * var(--on) * -1) calc(var(--dy) * var(--k) * var(--on) * -1) 0 var(--fa),
-    calc(var(--dx) * var(--k) * var(--on))      calc(var(--dy) * var(--k) * var(--on))      0 var(--fb);
-  transition: text-shadow .25s ease;
+/* chromatic aberration (js sets per-element red, green and blue offsets from lens position, cursor and slow drift) */
+a, h2, .fold-pill {
+  --rx: 0px; --ry: 0px; --bx: 0px; --by: 0px; --gx: 0px; --gy: 0px; --bl: .3px;
+  text-shadow: var(--rx) var(--ry) var(--bl) var(--tr), var(--bx) var(--by) var(--bl) var(--tb), var(--gx) var(--gy) var(--bl) var(--tg);
 }
-a:hover, a:focus-visible, a:active, h2:hover { --k: 2; --fa: var(--ca-a); --fb: var(--ca-b); }
-.name a:hover, .name a:focus-visible, .name a:active { --k: 3.5; }
-nav a:hover, nav a:active { --k: 2.5; }
-.lede:hover { --k: 3; }
-.fold.open .fold-h { --k: 1; --fa: var(--ca-a); --fb: var(--ca-b); }
 
 /* one-off glitch when the toggle is switched on */
 @keyframes ca-glitch {
@@ -153,27 +153,33 @@ nav a:hover, nav a:active { --k: 2.5; }
 }
 .glitch { animation: ca-glitch .5s steps(1, end) 1; }
 
-/* pills */
+/* pills (three rgb rings split apart like the text fringes, with a cursor-following edge glow) */
 .fold { margin: 0 0 14px; }
 .fold-h { margin: 0; font: inherit; width: min(100%, 340px); }
 .fold-pill {
+  --ro: .35; --gp: 0; --mx: 50%; --my: 50%;
   position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%;
   padding: 14px 20px 14px 28px; text-align: left; cursor: pointer;
   font: inherit; font-size: 1.3rem; color: var(--text); background: none;
   border: 1px solid var(--line); border-radius: 999px;
-  --pk: 0; --pa: transparent; --pb: transparent;
+  transition: border-color .3s ease, background-color .3s ease;
 }
-.fold-pill:hover, .fold-pill[aria-expanded="true"] { border-color: var(--muted); }
-.fold-pill::before, .fold-pill::after {
-  content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
-  border: 1px solid transparent; transition: transform .25s ease, border-color .25s ease;
+.fold-pill:hover, .fold.open .fold-pill { border-color: transparent; }
+.fold.open .fold-pill { background: color-mix(in srgb, var(--text) 4%, transparent); }
+.fp-label { position: relative; }
+.fp-ring, .fp-glow, .fp-edge { position: absolute; border-radius: inherit; pointer-events: none; }
+.fp-ring { inset: -1px; border: 1.5px solid; opacity: var(--ro); mix-blend-mode: var(--blend); }
+.fp-ring.r { border-color: var(--r1); transform: translate(var(--rx), var(--ry)); }
+.fp-ring.g { border-color: var(--r2); transform: translate(var(--gx), var(--gy)); }
+.fp-ring.b { border-color: var(--r3); transform: translate(var(--bx), var(--by)); }
+.fp-glow { inset: 0; opacity: var(--gp); background: radial-gradient(150px circle at var(--mx) var(--my), var(--glow), transparent 70%); }
+.fp-edge {
+  inset: -1px; padding: 1.5px; opacity: var(--gp);
+  background: radial-gradient(110px circle at var(--mx) var(--my), var(--edge), transparent 65%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
-.fold-pill::before { border-color: var(--pa); transform: translate(calc(var(--dx) * var(--pk) * var(--on) * -1), calc(var(--dy) * var(--pk) * var(--on) * -1)); }
-.fold-pill::after  { border-color: var(--pb); transform: translate(calc(var(--dx) * var(--pk) * var(--on)), calc(var(--dy) * var(--pk) * var(--on))); }
-.fold-pill:hover, .fold-pill:focus-visible { --pk: 4; --pa: var(--ca-a); --pb: var(--ca-b); }
-.fold-pill[aria-expanded="true"] { --pk: 2; --pa: var(--ca-a); --pb: var(--ca-b); }
-.fold-pill[aria-expanded="true"]:hover { --pk: 4; }
-.fold-pill svg { width: 16px; height: 16px; flex: none; transition: transform .25s ease; }
+.fold-pill svg { position: relative; width: 16px; height: 16px; flex: none; transition: transform .25s ease; }
 .fold-pill[aria-expanded="true"] svg { transform: rotate(180deg); }
 .fold-body { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .3s ease, visibility 0s .3s; }
 .fold.open .fold-body { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows .3s ease, visibility 0s; }
@@ -210,12 +216,12 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 }
 
 /* toggles off and reduced motion */
-html[data-ca="off"] a, html[data-ca="off"] h2 { text-shadow: none; }
+html[data-ca="off"] a, html[data-ca="off"] h2, html[data-ca="off"] .fold-pill { text-shadow: none; }
 html[data-ca="off"] .glitch { animation: none; }
-html[data-ca="off"] .fold-pill::before, html[data-ca="off"] .fold-pill::after { display: none; }
+html[data-ca="off"] .fp-ring, html[data-ca="off"] .fp-glow, html[data-ca="off"] .fp-edge { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .glitch { animation: none; }
-  .burger span, .fold-pill::before, .fold-pill::after, .fold-pill svg, .toggles-pill svg,
+  .burger span, .fold-pill, .fold-pill svg, .toggles-pill svg,
   .fold-body, .fold.open .fold-body { transition: none; }
 }
 </style>
@@ -360,7 +366,7 @@ html[data-ca="off"] .fold-pill::before, html[data-ca="off"] .fold-pill::after { 
   var root = document.documentElement;
   var mq = window.matchMedia('(prefers-color-scheme: dark)');
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var ca = { dx: 1, dy: 0, on: true };
+  var ca = { on: true, lx: 0, ly: 0 };
   var mx = -9999, my = -9999;
   var $ = function (id) { return document.getElementById(id); };
   function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
@@ -426,6 +432,7 @@ html[data-ca="off"] .fold-pill::before, html[data-ca="off"] .fold-pill::after { 
     // move focus to the new section after a page change
     if (!firstRoute) $(id).focus({ preventScroll: true });
     syncFolds();
+    if (reduceMotion) tick(0);
   }
   window.addEventListener('popstate', route);
   window.addEventListener('hashchange', route);
@@ -460,20 +467,8 @@ html[data-ca="off"] .fold-pill::before, html[data-ca="off"] .fold-pill::after { 
   });
   applyCa();
 
-  // pointer: fringes lean with the cursor and snow flees from it
-  var leanQueued = false;
-  window.addEventListener('pointermove', function (e) {
-    mx = e.clientX; my = e.clientY;
-    if (reduceMotion || leanQueued) return;
-    leanQueued = true;
-    requestAnimationFrame(function () {
-      leanQueued = false;
-      ca.dx = 1.2 + (mx / window.innerWidth - 0.5) * 1.6;
-      ca.dy = (my / window.innerHeight - 0.5) * 1.2;
-      root.style.setProperty('--dx', ca.dx.toFixed(2) + 'px');
-      root.style.setProperty('--dy', ca.dy.toFixed(2) + 'px');
-    });
-  }, { passive: true });
+  // pointer position (fringes and snow both react to it)
+  window.addEventListener('pointermove', function (e) { mx = e.clientX; my = e.clientY; }, { passive: true });
   root.addEventListener('pointerleave', function () { mx = my = -9999; });
 
   // snow
@@ -491,17 +486,25 @@ html[data-ca="off"] .fold-pill::before, html[data-ca="off"] .fold-pill::after { 
   function drawSnow() {
     var dark = isDark(), w = snowCv.width, h = snowCv.height;
     sctx.clearRect(0, 0, w, h);
-    var main = { x: 0, y: 0, c: dark ? 'rgba(232, 232, 228, 0.6)' : 'rgba(107, 107, 102, 0.4)' };
-    var passes = ca.on ? [
-      { x: -ca.dx * 1.3, y: -ca.dy * 1.3, c: dark ? 'rgba(255, 40, 70, 0.35)' : 'rgba(255, 0, 90, 0.22)' },
-      { x:  ca.dx * 1.3, y:  ca.dy * 1.3, c: dark ? 'rgba(0, 225, 255, 0.35)' : 'rgba(0, 190, 255, 0.22)' },
-      main
-    ] : [main];
-    passes.forEach(function (p) {
-      sctx.fillStyle = p.c; sctx.beginPath();
-      flakes.forEach(function (f) { sctx.moveTo(f.x + p.x, f.y + p.y); sctx.arc(f.x + p.x, f.y + p.y, f.r, 0, Math.PI * 2, true); });
-      sctx.fill();
-    });
+    if (ca.on) {
+      // [color, push along the lens direction, push across it]
+      var chans = dark
+        ? [['rgba(255, 40, 70, 0.4)', -1, 0], ['rgba(50, 100, 255, 0.4)', 1.15, 0], ['rgba(0, 255, 140, 0.2)', 0, 0.35]]
+        : [['rgba(255, 0, 80, 0.22)', -1, 0], ['rgba(0, 140, 255, 0.22)', 1.15, 0], ['rgba(0, 200, 120, 0.14)', 0, 0.35]];
+      chans.forEach(function (c) {
+        sctx.fillStyle = c[0]; sctx.beginPath();
+        flakes.forEach(function (f) {
+          var ux = ((f.x - w / 2) / (w / 2) * 2 + ca.lx) * 1.2, uy = ((f.y - h / 2) / (h / 2) * 1.4 + ca.ly) * 1.2;
+          var x = f.x + c[1] * ux - c[2] * uy, y = f.y + c[1] * uy + c[2] * ux;
+          sctx.moveTo(x + f.r, y); sctx.arc(x, y, f.r, 0, Math.PI * 2, true);
+        });
+        sctx.fill();
+      });
+    }
+    sctx.fillStyle = dark ? 'rgba(232, 232, 228, 0.6)' : 'rgba(107, 107, 102, 0.4)';
+    sctx.beginPath();
+    flakes.forEach(function (f) { sctx.moveTo(f.x + f.r, f.y); sctx.arc(f.x, f.y, f.r, 0, Math.PI * 2, true); });
+    sctx.fill();
     flakes.forEach(function (f) {
       f.y += f.v; f.x += Math.sin(f.y / 30) * 0.5;
       var ddx = f.x - mx, ddy = f.y - my, dd = Math.sqrt(ddx * ddx + ddy * ddy);
@@ -549,7 +552,8 @@ html[data-ca="off"] .fold-pill::before, html[data-ca="off"] .fold-pill::after { 
       var hh = document.createElement('h2'); hh.className = 'fold-h';
       var btn = document.createElement('button'); btn.className = 'fold-pill'; btn.type = 'button';
       btn.setAttribute('aria-expanded', open ? 'true' : 'false'); btn.setAttribute('aria-controls', bodyId);
-      btn.innerHTML = '<span></span>' + chev; btn.firstChild.textContent = h.textContent;
+      btn.innerHTML = '<span class="fp-label"></span>' + chev + '<i class="fp-ring r" aria-hidden="true"></i><i class="fp-ring g" aria-hidden="true"></i><i class="fp-ring b" aria-hidden="true"></i><i class="fp-glow" aria-hidden="true"></i><i class="fp-edge" aria-hidden="true"></i>';
+      btn.firstChild.textContent = h.textContent;
       btn.addEventListener('click', function () { setFold(fold, !fold.classList.contains('open')); syncFolds(); });
       hh.appendChild(btn); fold.appendChild(hh); fold.appendChild(body);
       h.parentNode.replaceChild(fold, h);
@@ -577,6 +581,53 @@ html[data-ca="off"] .fold-pill::before, html[data-ca="off"] .fold-pill::after { 
     fs.forEach(function (f) { setFold(f, open); });
     syncFolds();
   });
+
+  // fringes: each link, heading and pill gets its own red, green and blue offsets
+  var targets = [], sm = { x: 0.5, y: 0.5 }, lastTick = 0;
+  var VARS = ['--rx', '--ry', '--bx', '--by', '--gx', '--gy', '--bl', '--ro'];
+  function collectTargets() {
+    targets = Array.prototype.map.call(document.querySelectorAll('a, h2:not(.fold-h), .fold-pill'), function (el) {
+      var fs = parseFloat(getComputedStyle(el).fontSize) || 18;
+      return { el: el, fold: el.closest('.fold'), pill: el.classList.contains('fold-pill'), seed: Math.random(), sf: Math.min(1.8, Math.max(0.7, fs / 22)), last: '' };
+    });
+  }
+  function tick(now) {
+    var W = window.innerWidth, H = window.innerHeight, has = mx > -9000;
+    sm.x += ((has ? mx / W : 0.5) - sm.x) * 0.08;
+    sm.y += ((has ? my / H : 0.5) - sm.y) * 0.08;
+    ca.lx = (sm.x - 0.5) * 1.4; ca.ly = (sm.y - 0.5);
+    var rects = targets.map(function (t) { return t.el.getBoundingClientRect(); });
+    targets.forEach(function (t, i) {
+      var r = rects[i];
+      if (!r.width || r.bottom < -50 || r.top > H + 50) return;
+      // lens: the offset points away from the screen center and grows toward the edges
+      var vx = ((r.left + r.right) / 2 - W / 2) / (W / 2), vy = ((r.top + r.bottom) / 2 - H / 2) / (H / 2);
+      var prox = has ? Math.max(0, 1 - Math.hypot(Math.max(r.left - mx, 0, mx - r.right), Math.max(r.top - my, 0, my - r.bottom)) / 200) : 0;
+      if (document.activeElement === t.el) prox = 1;
+      var open = t.pill && t.fold && t.fold.classList.contains('open') ? 1 : 0;
+      var k = (0.4 + prox * 0.9 + open * 0.3) * t.sf * (t.pill ? 1.8 : 1);
+      // each element gets its own skew and slow drift so no two look alike
+      var a = (t.seed - 0.5) * 0.9, cs = Math.cos(a), sn = Math.sin(a);
+      var bx = vx * 2 + ca.lx + Math.sin(now * 0.0006 + t.seed * 20) * 0.5;
+      var by = vy * 1.4 + ca.ly + Math.cos(now * 0.0008 + t.seed * 33) * 0.4;
+      var ux = bx * cs - by * sn, uy = bx * sn + by * cs, m = 1.1 + t.seed * 0.35;
+      var v = [-ux * k, -uy * k, ux * k * m, uy * k * m, -uy * k * 0.35, ux * k * 0.35, 0.25 + prox * 0.35, 0.35 + prox * 0.5 + open * 0.15]
+        .map(function (n) { return n.toFixed(2); });
+      if (t.pill) v.push((mx - r.left).toFixed(0), (my - r.top).toFixed(0), prox.toFixed(2));
+      var key = v.join();
+      if (key === t.last) return;
+      t.last = key;
+      VARS.forEach(function (name, n) { t.el.style.setProperty(name, v[n] + (n < 7 ? 'px' : '')); });
+      if (t.pill) { t.el.style.setProperty('--mx', v[8] + 'px'); t.el.style.setProperty('--my', v[9] + 'px'); t.el.style.setProperty('--gp', v[10]); }
+    });
+  }
+  function loop(now) {
+    requestAnimationFrame(loop);
+    if (!ca.on || document.hidden || now - lastTick < 33) return;
+    lastTick = now; tick(now);
+  }
+  collectTargets();
+  if (!reduceMotion) requestAnimationFrame(loop);
 
   // first route runs after the pills exist so a project link can open its pill
   route();
@@ -664,8 +715,8 @@ html[data-ca="off"] .fold-pill::before, html[data-ca="off"] .fold-pill::after { 
     }, 3800);
   }
   window.addEventListener('resize', function () {
-    sizeSnow(); seedSnow();
-    if (reduceMotion) return;
+    sizeSnow(); seedSnow(); collectTargets();
+    if (reduceMotion) { tick(0); return; }
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(function () { if (!morphing) reserveHeight(); }, 150);
   });
