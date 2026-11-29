@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blog – Mustafa Hassan</title>
+<meta name="description" content="Writing by Mustafa Hassan.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<script>
+try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
+</script>
+<style>
+  :root { --bg: #fbfbf9; --text: #1a1a1a; --muted: #6b6b66; --line: #d9d9d3; --link: #1a4fd6; color-scheme: light; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #0c0c0b; --text: #ecebe6; --muted: #98978f; --line: #272725; --link: #7fa2ff; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --bg: #0c0c0b; --text: #ecebe6; --muted: #98978f; --line: #272725; --link: #7fa2ff; color-scheme: dark; }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body { margin: 0; color: var(--text); font: 18px/1.65 Georgia, "Times New Roman", serif; }
+  .wrap { max-width: 44rem; margin: 0 auto; padding: 40px 24px 80px; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  .back { color: var(--muted); text-decoration: none; font-size: .95rem; }
+  .back:hover { color: var(--text); }
+  h1 { font-size: clamp(2rem, 4.5vw, 2.6rem); font-weight: 400; line-height: 1.2; letter-spacing: -0.01em; margin: 32px 0 24px; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { padding: 16px 0; border-top: 1px solid var(--line); }
+  li:last-child { border-bottom: 1px solid var(--line); }
+  li a { font-size: 1.25rem; }
+  .meta { display: block; color: var(--muted); font-size: .9rem; margin: 2px 0 6px; }
+  li p { margin: 0; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="/">&larr; Mustafa Hassan</a>
+  <h1>Blog</h1>
+  <ul>
+    <li>
+      <a href="/blog/looping/">Looping Through Calculus</a>
+      <span class="meta">November 2026</span>
+      <p>Training a weight-sharing transformer to differentiate polynomials, running live in your browser.</p>
+    </li>
+  </ul>
+</div>
+</body>
+</html>

@@ -16,9 +16,6 @@
 <meta name="twitter:image" content="https://mplshassan.surge.sh/og-image.png">
 <link rel="canonical" href="https://mplshassan.surge.sh/">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
-<link rel="icon" type="image/png" sizes="512x512" href="/favicon.png">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <script>
 /* apply the saved theme before first paint */
 try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}
@@ -253,6 +250,7 @@ html[data-ca="off"] .fp-ring, html[data-ca="off"] .fp-glow, html[data-ca="off"] 
     <nav id="menu" aria-label="Main">
       <a href="/">Home</a>
       <a href="/projects">Projects</a>
+      <a href="/blog/">Blog</a>
       <a href="/resume">Résumé</a>
       <a href="/contact">Contact</a>
     </nav>
@@ -285,6 +283,12 @@ html[data-ca="off"] .fp-ring, html[data-ca="off"] .fp-glow, html[data-ca="off"] 
         <p>A real-time tracking game built on a predict-update Bayesian filter over a 484-cell probability grid, with no math libraries. Noisy distance readings are modeled with Gaussian-approximated randomness, and a live canvas heatmap shows the belief and its entropy.</p>
         <p class="meta">Jul 2026. JavaScript, HTML5 Canvas</p>
         <p><a href="https://markov-polo.vercel.app">Try Markov Polo</a>, <a href="https://github.com/mplshassan/markov-polo">repository</a></p>
+      </div>
+      <div id="p-looping">
+        <h2>Looping</h2>
+        <p>A small weight-sharing transformer that differentiates polynomials one character at a time. It matches a deep model with 69.6% fewer parameters, and runs live in your browser through ONNX.</p>
+        <p class="meta">Nov 2026. Python, PyTorch, ONNX, JavaScript</p>
+        <p><a href="/blog/looping/">Read the article</a>, <a href="https://github.com/mplshassan/looping">repository</a></p>
       </div>
       <div id="p-more-projects">
         <h2>More projects</h2>
@@ -423,7 +427,7 @@ html[data-ca="off"] .fp-ring, html[data-ca="off"] .fp-glow, html[data-ca="off"] 
     var a = e.target.closest ? e.target.closest('a') : null;
     if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target || a.hasAttribute('download')) return;
     var href = a.getAttribute('href');
-    if (href && href.charAt(0) === '/') { e.preventDefault(); go(href); }
+    if (href && href.charAt(0) === '/' && pages.indexOf(href.split(/[?#]/)[0].split('/').filter(Boolean)[0] || 'home') > -1) { e.preventDefault(); go(href); }
   });
 
   function route() {

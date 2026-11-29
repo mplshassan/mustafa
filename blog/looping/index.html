@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Looping Through Calculus – Mustafa Hassan</title>
+<meta name="description" content="Training a weight-shared recurrent transformer to compute symbolic derivatives in the browser.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="canonical" href="https://mplshassan.surge.sh/blog/looping/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Looping Through Calculus">
+<meta property="og:description" content="Training a weight-shared recurrent transformer to compute symbolic derivatives in the browser.">
+<meta property="og:url" content="https://mplshassan.surge.sh/blog/looping/">
+<meta property="og:image" content="https://mplshassan.surge.sh/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script>
+<!-- KaTeX core + auto-render (scans the article for $...$ math) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<!-- JetBrains Mono is the fallback if PaperMono.otf is missing -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<script>
+/* Apply saved theme before first paint to prevent flash */
+try {
+  var t = localStorage.getItem('theme');
+  if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+} catch (e) {}
+</script>
+<style>
+@font-face {
+  font-family: 'Paper Mono';
+  src: local('Paper Mono'), url('/blog/looping/PaperMono.otf') format('opentype');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+  :root {
+    --bg: #fbfbf9;
+    --text: #1a1a1a;
+    --muted: #6b6b66;
+    --line: #d9d9d3;
+    --link: #1a4fd6;
+    --card: #f4f4f0;
+    --warn: #9a6700;
+    --err: #c62828;
+    --c1: #e8336d; --c2: #0a9b8c; --c3: #e08600; --c4: #6f4cff;
+    --blue: #1f2cff; --red: #e0102b;
+    --mono: "Paper Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c0c0b;
+      --text: #ecebe6;
+      --muted: #98978f;
+      --line: #272725;
+      --link: #7fa2ff;
+      --card: #161614;
+      --warn: #e3b341;
+      --err: #ff8a80;
+      --c1: #ff5c8d; --c2: #2ed3c0; --c3: #ffb02e; --c4: #9b86ff;
+      --blue: #4f63ff; --red: #ff3347;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0c0c0b;
+    --text: #ecebe6;
+    --muted: #98978f;
+    --line: #272725;
+    --link: #7fa2ff;
+    --card: #161614;
+    --warn: #e3b341;
+    --err: #ff8a80;
+      --c1: #ff5c8d; --c2: #2ed3c0; --c3: #ffb02e; --c4: #9b86ff;
+      --blue: #4f63ff; --red: #ff3347;
+    color-scheme: dark;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 18px/1.7 Georgia, serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+
+  /* Paper Mono is the primary face for code, inputs, controls and data labels */
+  code, pre, input[type="text"], button, .status, .meta, th, .out-extra, .warn {
+    font-family: var(--mono);
+    font-feature-settings: "ss01" 1, "cv01" 1, "zero" 1;
+    font-variant-ligatures: contextual;
+  }
+  code, pre, input[type="text"] { font-size: 0.88em; }
+
+  header {
+    max-width: 54rem;
+    margin: 0 auto;
+    width: 100%;
+    padding: 40px 24px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .back-link { color: var(--muted); text-decoration: none; font-size: 0.95rem; }
+  .back-link:hover { color: var(--text); }
+  .theme-toggle {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    cursor: pointer;
+  }
+  .theme-toggle:hover { color: var(--text); border-color: var(--muted); }
+
+  main {
+    max-width: 54rem;
+    margin: 0 auto;
+    width: 100%;
+    padding: 20px 24px 80px;
+    flex: 1;
+  }
+
+  .meta { font-size: 0.8rem; color: var(--muted); margin-bottom: 8px; }
+  h1 {
+    font-size: clamp(2rem, 4.5vw, 2.6rem);
+    font-weight: 400;
+    line-height: 1.2;
+    margin: 0 0 16px;
+    letter-spacing: -0.01em;
+  }
+  .lead { font-size: 1.15rem; color: var(--muted); line-height: 1.55; margin-bottom: 32px; }
+
+  h2 { font-size: 1.3rem; font-weight: 600; margin: 44px 0 12px; letter-spacing: -0.01em; }
+  h2.first { margin-top: 0; }
+  p { margin: 0 0 1.2em; }
+
+  code {
+    background: var(--card);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--line);
+  }
+
+  /* Interactive Demo Box */
+  .demo-box {
+    margin: 16px 0 32px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--card);
+    padding: 20px;
+  }
+  .demo-box input[type="text"] {
+    width: 100%;
+    padding: 10px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    margin: 8px 0 6px;
+  }
+  .syntax-hint {
+    font-size: 13px;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--line) 30%, transparent);
+    padding: 8px 12px;
+    border-radius: 6px;
+    margin-bottom: 12px;
+    line-height: 1.5;
+  }
+  .syntax-hint code { background: var(--card); padding: 1px 4px; border-radius: 4px; font-size: 12px; }
+  .preview-box {
+    font-size: 15px;
+    color: var(--muted);
+    min-height: 28px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .preview-math { color: var(--text); font-size: 17px; }
+  .demo-box button {
+    background: var(--text);
+    color: var(--bg);
+    border: 0;
+    padding: 10px 16px;
+    font-size: 0.85rem;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .demo-box button:disabled { opacity: 0.4; cursor: default; }
+  .output {
+    margin-top: 16px;
+    padding: 14px;
+    background: color-mix(in srgb, var(--line) 45%, transparent);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-height: 32px;
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+    overflow-x: auto;
+  }
+  .out-extra { margin-top: 8px; font-size: 13px; color: var(--muted); min-height: 1em; }
+  .warn {
+    margin-top: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--warn);
+    border-left: 3px solid var(--warn);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+    border-radius: 0 6px 6px 0;
+  }
+  .warn.error { color: var(--err); border-left-color: var(--err); background: color-mix(in srgb, var(--err) 10%, transparent); }
+  .warn[hidden] { display: none; }
+  .warn ul { margin: 0; padding-left: 1.1em; }
+  .status { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 24px 0 32px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.93rem; text-align: left; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 0.78rem; letter-spacing: 0.03em; }
+
+  ul.list { margin: 0 0 1.2em; padding-left: 1.2em; }
+  ul.list li { margin-bottom: 0.4em; }
+
+  footer {
+    max-width: 54rem;
+    margin: 0 auto;
+    width: 100%;
+    padding: 24px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.9rem;
+    display: flex;
+    justify-content: space-between;
+  }
+  footer a { color: var(--link); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  /* Charts */
+  .chart-wrap { margin: 32px 0; }
+  .caption { font-size: 0.95rem; color: var(--muted); margin: 0 0 8px; line-height: 1.55; }
+  .caption strong { color: var(--text); }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; margin-bottom: 8px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+  .legend span { display: flex; align-items: center; gap: 6px; }
+  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  svg.chart { width: 100%; height: auto; display: block; }
+  svg.chart text { font-family: var(--mono); font-feature-settings: "zero" 1; }
+  .tick { font-size: 12px; fill: var(--muted); }
+  .lab { font-size: 12px; fill: var(--text); opacity: 0.7; }
+  .val { font-size: 13px; fill: var(--text); }
+
+  /* v4: headings, width, citations */
+  h2 { font-family: Georgia, serif; font-size: clamp(1.5rem, 3.2vw, 1.8rem); font-weight: 400; line-height: 1.2; letter-spacing: -0.01em; }
+  main > p, main > h1, main > h2, .chart-wrap .caption { max-width: 42rem; }
+  svg.chart { overflow: visible; }
+  sup.cite a { color: var(--link); text-decoration: none; font-family: var(--mono); font-size: 0.8em; }
+  .refs { padding-left: 1.4em; font-size: 0.95rem; margin: 0 0 1.2em; }
+  .refs a, .writeup a { color: var(--link); }
+  .writeup { margin-top: 36px; }
+  main > ul.list { max-width: 42rem; }
+  pre { background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; overflow-x: auto; margin: 0 0 1.2em; font-size: 0.85rem; line-height: 1.5; }
+  .refs li { overflow-wrap: anywhere; }
+  figure.example { margin: 0 0 1.2em; max-width: 42rem; }
+  figure.example figcaption { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+  figure.example pre { margin: 0; }
+  pre .k { color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="back-link" href="/">&larr; Mustafa Hassan</a>
+  <button class="theme-toggle" id="themeBtn" type="button">Dark mode</button>
+</header>
+
+<main>
+  <!--@meta--><p class="meta">November 2026 · Machine Learning</p><!--@/meta-->
+  <!--@title--><h1>Looping Through Calculus</h1><!--@/title-->
+  <!--@lead--><p class="lead">Most transformers get better by stacking more layers. Some recent models instead run the same layers several times: Thinking Machines’ Inkling 2 Mini loops 12 layers 3 times<sup class="cite"><a href="#ref1">[1]</a></sup>, and Z.ai’s GLM-5.4 loops 28 layers 2 times<sup class="cite"><a href="#ref2">[2]</a></sup>. This project was inspired by David Louapre’s write-up on looped transformers<sup class="cite"><a href="#ref3">[3]</a></sup>. I trained a small weight-sharing transformer from scratch to differentiate polynomials one character at a time, then exported it so it runs in your browser.</p><!--@/lead-->
+
+  <!--@h-try--><h2 class="first">Try it</h2><!--@/h-try-->
+  <div class="demo-box">
+    <div class="status" id="status" aria-live="polite">Loading ONNX model...</div>
+
+    <label for="expr">Polynomial expression:</label>
+    <input type="text" id="expr" value="9*x^3 + 4*x^2" disabled autocomplete="off" spellcheck="false">
+
+    <!--@demo-hint--><div class="syntax-hint">Write terms like <code>9*x^3 + 4*x^2</code>. In training the model saw 2–3 terms, coefficients 1–9 and powers 1–3, and it never combines like terms: <code>2*x^2 + 7*x^2</code> gives <code>4*x + 14*x</code>.</div><!--@/demo-hint-->
+
+    <div class="preview-box">
+      <span>Input:</span>
+      <span class="preview-math" id="inputPreview"></span>
+    </div>
+
+    <button id="runBtn" type="button" disabled>Compute derivative</button>
+
+    <div class="output" id="output" aria-live="polite">—</div>
+    <div class="out-extra" id="outExtra" aria-live="polite"></div>
+    <div class="warn" id="warn" role="status" hidden></div>
+  </div>
+
+  <!--@h-setup--><h2>Setup</h2><!--@/h-setup-->
+  <!--@setup--><p>We start with two models that share the same embedding, first layer, and last layer.</p>
+  <p>For the looped model we have...</p>
+  <ul class="list"><li>3 unique layers</li><li>1 core layer that gets looped 4 times</li><li>6 passes through the model</li><li>606,101 parameters</li></ul>
+  <p>For the deep model we have...</p>
+  <ul class="list"><li>8 separate core layers</li><li>10 unique layers</li><li>10 passes through the model</li><li>1,994,004 parameters</li></ul>
+  <p>Both models read a polynomial as text, then write back its derivative.</p><!--@/setup-->
+
+  <!--@h-results--><h2>Results</h2><!--@/h-results-->
+  <!--@results--><p>Our models get 100% exact match on held-out inputs and always stop cleanly. The looped one gets there with 69.6% fewer parameters and trains 38.7% faster. Training time tracked the number of layer passes (6 vs. 10), not the parameter count.</p><!--@/results-->
+
+  <div class="chart-wrap">
+    <!--@cap-size--><p class="caption">Parameters and training time for each model.</p><!--@/cap-size-->
+    <div class="legend"><span><i style="background:var(--blue)"></i>Looped (4 loops)</span><span><i style="background:var(--red)"></i>Deep (8 layers)</span></div>
+    <svg class="chart" id="c3" viewBox="0 0 680 320" role="img" aria-label="Looped has 606 thousand parameters versus 1,994 thousand for deep, and trains in 253.2 seconds versus 413.1."></svg>
+  </div>
+
+  <div class="chart-wrap">
+    <!--@cap-loops--><p class="caption">The $k=4$ model run with a different number of loops at inference. One loop already gets 98.5%, two reach 100%, and eight drops slightly to 99.8%. The clean stop rate stays at 100%.</p><!--@/cap-loops-->
+    <div class="legend"><span><i style="background:var(--c1)"></i>Exact match</span><span><i style="background:var(--c2)"></i>Token accuracy (dashed)</span></div>
+    <svg class="chart" id="c1" viewBox="0 0 680 340" role="img" aria-label="Exact match versus inference loop count: 98.5 percent at 1 loop, 100 at 2 and 4, 99.8 at 8. Token accuracy is 99.9 at 1 loop and 100 at the others."></svg>
+  </div>
+
+  <div class="chart-wrap">
+    <!--@cap-loss--><p class="caption">Training loss for separate models trained with 1, 2, 4 and 8 loops. All of them fall below 0.001 and reach 100% held-out exact match.</p><!--@/cap-loss-->
+    <div class="legend"><span><i style="background:var(--c3)"></i>k=1</span><span><i style="background:var(--c2)"></i>k=2 (dashed)</span><span><i style="background:var(--c1)"></i>k=4 (dotted)</span><span><i style="background:var(--c4)"></i>k=8 (dash-dot)</span></div>
+    <svg class="chart" id="c2" viewBox="0 0 680 340" role="img" aria-label="Log-scale training loss over 15 epochs for 1, 2, 4 and 8 loops. All start near 0.3 and fall below 0.001 by epoch 10."></svg>
+  </div>
+
+  <!--@h-challenges--><h2>Challenges</h2><!--@/h-challenges-->
+  <!--@group:challenges--><!--@challenges--><p>My first version reported near-zero loss and still produced garbage.</p><!--@/challenges-->
+  <figure class="example"><figcaption><!--@example-caption-->Example output from one of the earlier runs<!--@/example-caption--></figcaption><pre><!--@example-output--><span class="k">test 1:</span>
+  <span class="k">input:</span>     2*x^3 + 9*x^2 + 8*x
+  <span class="k">target:</span>    6*x^2 + 18*x + 8
+  <span class="k">predicted:</span> 6 x^2 + 188x + 88xx88268868668<!--@/example-output--></pre></figure>
+  <!--@challenges-2--><p>It predicted every output character in parallel with no causal mask, so the first characters were right and the rest was noise. The vocabulary was also missing <code>*</code>, which silently turned into <code>&lt;PAD&gt;</code> and was never trained on. And because sampling wasn’t seeded, each of the 7,776 inputs showed up about 6.4 times, so the test was measuring memorization.</p>
+  <p>The second version fixed all three: a <code>&lt;BOS&gt;</code> input <code>&lt;SEP&gt;</code> target <code>&lt;EOS&gt;</code> causal format, greedy autoregressive decoding, an error on unknown characters, and a hash-based split that holds out 809 expressions.</p><!--@/challenges-2--><!--@/group:challenges-->
+
+  <!--@h-thoughts--><h2>Final Thoughts</h2><!--@/h-thoughts-->
+  <!--@thoughts--><p>Training took longer than I initially thought it would. I also realized quickly that even though the loss quickly trended to zero, that didn’t necessarily mean that I would get the desired output. Even now, there are some quirks in the model that make it act abnormally (sometimes hilariously!).</p>
+  <p>The task is also too easy to show more than parity: a model trained with a single loop reaches 100% too. Next I want harder problems, like combining like terms (<code>3*x^2 + 5*x^2</code> → <code>16*x</code>), higher powers and more variables, until one loop isn’t enough. I also want to strengthen the reproducibility and rigor of the next model I train.</p><!--@/thoughts-->
+
+  <!--@h-refs--><h2>References</h2><!--@/h-refs-->
+  <ol class="refs">
+    <li id="ref1"><!--@ref-1-->Thinking Machines Lab (2026). <a href="https://thinkingmachines.ai/news/inkling-2-mini/#architecture-and-training">“Introducing Inkling 2 Mini”</a>.<!--@/ref-1--></li>
+    <li id="ref2"><!--@ref-2-->Z.ai (2026). <a href="https://z.ai/blog/glm-5.4">“Toward Generalized Coding with Our First Loop Transformer”</a>.<!--@/ref-2--></li>
+    <li id="ref3"><!--@ref-3-->David Louapre (2026). <a href="https://huggingface.co/spaces/dlouapre/looped-transformers">“Looped Transformers: Thinking twice with the same weights”.</a><!--@/ref-3--></li>
+  </ol>
+
+</main>
+
+<footer>
+  <span>&copy; 2026 Mustafa Hassan</span>
+  <span><a href="https://github.com/mplshassan/looping">Code</a> · <a href="https://github.com/mplshassan">GitHub</a></span>
+</footer>
+
+<script>
+/* Charts: data from the experiment logs (benchmark.py, sweep.py eval/train) */
+(function () {
+  const NS = 'http://www.w3.org/2000/svg';
+  function el(name, attrs, parent, text) {
+    const e = document.createElementNS(NS, name);
+    for (const k in attrs) e.setAttribute(k, attrs[k]);
+    if (text !== undefined) e.textContent = text;
+    parent.appendChild(e);
+    return e;
+  }
+  const GRID = 'var(--line)', AXIS = 'var(--muted)', RING = 'var(--bg)';
+
+  /* loops at inference */
+  (function () {
+    const svg = document.getElementById('c1');
+    const W = 680, H = 340, L = 56, R = 110, T = 20, B = 50, YMIN = 98, YMAX = 100.2;
+    const xs = i => L + (W - L - R) * (i + 0.5) / 4;
+    const ys = v => T + (H - T - B) * (1 - (v - YMIN) / (YMAX - YMIN));
+    const exact = [98.5, 100, 100, 99.8], tok = [99.9, 100, 100, 100];
+    for (let v = 98; v <= 100; v += 0.5) {
+      el('line', { x1: L, x2: W - R, y1: ys(v), y2: ys(v), stroke: GRID }, svg);
+      el('text', { x: L - 8, y: ys(v) + 4, 'text-anchor': 'end', class: 'tick' }, svg, v.toFixed(1));
+    }
+    el('line', { x1: L, x2: W - R, y1: ys(YMIN), y2: ys(YMIN), stroke: AXIS, 'stroke-opacity': 0.5 }, svg);
+    el('line', { x1: xs(2), x2: xs(2), y1: T, y2: ys(YMIN), stroke: AXIS, 'stroke-dasharray': '3 4' }, svg);
+    el('text', { x: xs(2) + 6, y: T + 12, class: 'tick' }, svg, 'trained at 4 loops');
+    [1, 2, 4, 8].forEach((k, i) => el('text', { x: xs(i), y: H - B + 22, 'text-anchor': 'middle', class: 'tick' }, svg, k));
+    el('text', { x: (L + W - R) / 2, y: H - 8, 'text-anchor': 'middle', class: 'lab' }, svg, 'loops at inference');
+    el('text', { x: L - 8, y: T - 6, 'text-anchor': 'end', class: 'lab' }, svg, '%');
+    function series(d, color, dash, square, label) {
+      el('polyline', { points: d.map((v, i) => xs(i) + ',' + ys(v)).join(' '), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': dash }, svg);
+      d.forEach((v, i) => square
+        ? el('rect', { x: xs(i) - 4, y: ys(v) - 4, width: 8, height: 8, rx: 1.5, fill: color, stroke: RING, 'stroke-width': 2 }, svg)
+        : el('circle', { cx: xs(i), cy: ys(v), r: 5, fill: color, stroke: RING, 'stroke-width': 2 }, svg));
+      el('text', { x: xs(3) + 14, y: ys(d[3]) + 4, class: 'lab' }, svg, label);
+    }
+    series(tok, 'var(--c2)', '6 4', true, 'token acc');
+    series(exact, 'var(--c1)', '', false, 'exact match');
+    el('text', { x: xs(0) + 10, y: ys(98.5) + 4, class: 'lab' }, svg, '98.5');
+    el('text', { x: xs(3) - 8, y: ys(99.8) + 20, 'text-anchor': 'middle', class: 'lab' }, svg, '99.8');
+  })();
+
+  /* training loss, log y (0.0000 is drawn at 5e-5) */
+  (function () {
+    const svg = document.getElementById('c2');
+    const W = 680, H = 340, L = 64, R = 20, T = 20, B = 50, LO = -4.5, HI = -0.3;
+    const xs = e => L + (W - L - R) * (e - 1) / 14;
+    const ys = v => T + (H - T - B) * (1 - (Math.log10(Math.max(v, 0.00005)) - LO) / (HI - LO));
+    [0.0001, 0.001, 0.01, 0.1].forEach(v => {
+      el('line', { x1: L, x2: W - R, y1: ys(v), y2: ys(v), stroke: GRID }, svg);
+      el('text', { x: L - 8, y: ys(v) + 4, 'text-anchor': 'end', class: 'tick' }, svg, String(v));
+    });
+    el('line', { x1: L, x2: W - R, y1: H - B, y2: H - B, stroke: AXIS, 'stroke-opacity': 0.5 }, svg);
+    [1, 3, 5, 7, 9, 11, 13, 15].forEach(e => el('text', { x: xs(e), y: H - B + 22, 'text-anchor': 'middle', class: 'tick' }, svg, e));
+    el('text', { x: (L + W - R) / 2, y: H - 8, 'text-anchor': 'middle', class: 'lab' }, svg, 'epoch');
+    el('text', { x: 4, y: T - 6, class: 'lab' }, svg, 'loss (log)');
+    const data = {
+      1: [.3171,.0100,.0049,.0027,.0033,.0025,.0010,.0005,.0005,.0002,.0002,.0003,.0002,.0001,.0001],
+      2: [.2748,.0103,.0056,.0050,.0028,.0015,.0016,.0011,.0007,.0006,.0003,.0003,.0002,.0004,.0002],
+      4: [.2753,.0120,.0065,.0037,.0040,.0023,.0013,.0017,.0006,.0003,.0003,.0002,.0001,.0001,.0002],
+      8: [.2761,.0073,.0025,.0048,.0011,.0004,.0003,.0002,.0001,.0001,.0002,.0001,.0000,.0001,.0000]
+    };
+    const style = { 1: ['var(--c3)', ''], 2: ['var(--c2)', '6 4'], 4: ['var(--c1)', '2 4'], 8: ['var(--c4)', '10 3 2 3'] };
+    [1, 2, 4, 8].forEach(k => {
+      const d = data[k], [color, dash] = style[k];
+      el('polyline', { points: d.map((v, i) => xs(i + 1) + ',' + ys(v)).join(' '), fill: 'none', stroke: color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'stroke-dasharray': dash }, svg);
+      el('circle', { cx: xs(15), cy: ys(d[14]), r: 4.5, fill: color, stroke: RING, 'stroke-width': 2 }, svg);
+    });
+  })();
+
+  /* looped vs deep bars */
+  (function () {
+    const svg = document.getElementById('c3');
+    const base = 270, plotH = 190;
+    function panel(x0, title, vals, max, fmt, note) {
+      const w = 290, cols = ['var(--blue)', 'var(--red)'], names = ['Looped', 'Deep'];
+      el('text', { x: x0, y: 22, class: 'val' }, svg, title);
+      [0, 0.5, 1].forEach(f => el('line', { x1: x0, x2: x0 + w, y1: base - f * plotH, y2: base - f * plotH, stroke: GRID }, svg));
+      vals.forEach((v, i) => {
+        const h = v / max * plotH, bw = 80, bx = x0 + 30 + i * 135, by = base - h;
+        el('path', { d: `M${bx},${base} V${by + 4} Q${bx},${by} ${bx + 4},${by} H${bx + bw - 4} Q${bx + bw},${by} ${bx + bw},${by + 4} V${base} Z`, fill: cols[i] }, svg);
+        el('text', { x: bx + bw / 2, y: by - 8, 'text-anchor': 'middle', class: 'val' }, svg, fmt(v));
+        el('text', { x: bx + bw / 2, y: base + 20, 'text-anchor': 'middle', class: 'tick' }, svg, names[i]);
+      });
+      el('text', { x: x0 + w / 2, y: base + 44, 'text-anchor': 'middle', class: 'lab' }, svg, note);
+    }
+    panel(30, 'Parameters', [606101, 1994004], 2000000, v => Math.round(v / 1000) + 'k', '69.6% fewer in looped');
+    panel(360, 'Training time (s)', [253.2, 413.1], 420, v => v.toFixed(1), '38.7% faster in looped');
+  })();
+})();
+</script>
+<script>
+  // Vocabulary, identical to dataset.py
+  const CHARS = ['<PAD>', '<BOS>', '<SEP>', '<EOS>', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'x', '+', '-', '^', '*', ' '];
+  const CHAR_TO_IDX = Object.fromEntries(CHARS.map((ch, i) => [ch, i]));
+  const IDX_TO_CHAR = Object.fromEntries(CHARS.map((ch, i) => [i, ch]));
+  const PAD_IDX = CHAR_TO_IDX['<PAD>'];
+  const BOS_IDX = CHAR_TO_IDX['<BOS>'];
+  const SEP_IDX = CHAR_TO_IDX['<SEP>'];
+  const EOS_IDX = CHAR_TO_IDX['<EOS>'];
+  const MAX_SEQ_LEN = 48;
+
+  let session = null;
+  let running = false;
+  const $id = (id) => document.getElementById(id);
+
+  // Parse a polynomial into [{c, e, neg}]. Returns {terms} or {error}.
+  function parseTerms(raw) {
+    const cleaned = (raw || '').replace(/\s+/g, '');
+    if (!cleaned) return { error: 'Enter a polynomial, e.g. 9*x^3 + 4*x^2.' };
+    if (cleaned.includes('.')) return { error: 'Decimals are not supported. Use whole-number coefficients.' };
+    const parts = cleaned.replace(/-/g, '+-').split('+').filter(Boolean);
+    const terms = [];
+    for (let part of parts) {
+      const neg = part.startsWith('-');
+      if (neg) part = part.slice(1);
+      let m = part.match(/^(?:(\d+)\*?)?x(?:\^(\d+))?$/);
+      if (m) {
+        terms.push({ c: m[1] ? Number(m[1]) : 1, e: m[2] !== undefined ? Number(m[2]) : 1, neg });
+      } else if (/^\d+$/.test(part)) {
+        terms.push({ c: Number(part), e: 0, neg });
+      } else {
+        return { error: `Could not parse "${neg ? '-' : ''}${part}". Use terms like 3*x^2, 5*x or 7.` };
+      }
+    }
+    return terms.length ? { terms } : { error: 'No terms found.' };
+  }
+
+  function termStr(t) {
+    const a = t.c;
+    return t.e === 0 ? `${a}` : t.e === 1 ? `${a}*x` : `${a}*x^${t.e}`;
+  }
+
+  function formatTerms(terms) {
+    return terms.map((t, i) =>
+      i === 0 ? (t.neg ? '-' : '') + termStr(t) : (t.neg ? ' - ' : ' + ') + termStr(t)
+    ).join('');
+  }
+
+  // Canonical model input: stable sort by descending power, uniform spacing. Like terms are NOT combined.
+  function canonicalize(terms) {
+    return terms.map((t, i) => ({ ...t, i }))
+      .sort((a, b) => b.e - a.e || a.i - b.i);
+  }
+
+  // Combine like terms (used only for the secondary "simplified" line)
+  function simplify(terms) {
+    const sums = new Map();
+    for (const t of terms) sums.set(t.e, (sums.get(t.e) || 0) + (t.neg ? -t.c : t.c));
+    const out = [];
+    for (const e of [...sums.keys()].sort((a, b) => b - a)) {
+      const v = sums.get(e);
+      if (v !== 0) out.push({ c: Math.abs(v), e, neg: v < 0 });
+    }
+    return out.length ? formatTerms(out) : '0';
+  }
+
+  // Soft warnings for inputs outside the training distribution
+  function distributionWarnings(terms, reordered) {
+    const w = [];
+    if (terms.length < 2 || terms.length > 3) w.push(`Trained on 2–3 terms; this has ${terms.length}.`);
+    if (terms.some(t => t.c < 1 || t.c > 9)) w.push('Trained on coefficients 1–9.');
+    if (terms.some(t => t.e < 1 || t.e > 3)) w.push('Trained on powers 1–3 (no constants).');
+    if (terms.some(t => t.neg)) w.push('Trained on positive terms only.');
+    if (reordered) w.push('Terms were reordered into descending powers, the training format.');
+    return w;
+  }
+
+  function toLatex(expr) {
+    if (!expr || !expr.trim()) return '';
+    return expr.replace(/\*/g, '').replace(/\^(\d+)/g, '^{$1}');
+  }
+
+  function renderMath(el, latexStr, fallbackText) {
+    if (window.katex && latexStr) {
+      try { katex.render(latexStr, el, { throwOnError: false }); return; } catch (e) {}
+    }
+    el.textContent = fallbackText;
+  }
+
+  function showWarn(items, isError) {
+    const el = $id('warn');
+    el.textContent = '';
+    if (!items || !items.length) { el.hidden = true; return; }
+    el.className = 'warn' + (isError ? ' error' : '');
+    if (items.length === 1) {
+      el.textContent = items[0];
+    } else {
+      const ul = document.createElement('ul');
+      items.forEach(s => { const li = document.createElement('li'); li.textContent = s; ul.appendChild(li); });
+      el.appendChild(ul);
+    }
+    el.hidden = false;
+  }
+
+  function renderInputPreview() {
+    const raw = $id('expr').value;
+    const previewEl = $id('inputPreview');
+    if (!raw.trim()) { previewEl.textContent = '—'; return; }
+    renderMath(previewEl, 'f(x) = ' + toLatex(raw), raw);
+  }
+
+  function setBusy(busy) {
+    running = busy;
+    $id('runBtn').disabled = busy || !session;
+    $id('expr').disabled = busy || !session;
+  }
+
+  async function init() {
+    renderInputPreview();
+    try {
+      session = await ort.InferenceSession.create('/blog/looping/looped_transformer.onnx', { executionProviders: ['wasm'] });
+      $id('status').textContent = 'Model loaded successfully.';
+      setBusy(false);
+      renderInputPreview();
+    } catch (e) {
+      const hint = location.protocol === 'file:'
+        ? ' This page is open via file://. Serve it over HTTP instead (e.g. run "python3 -m http.server" in this folder).'
+        : '';
+      $id('status').textContent = 'Failed to load model: ' + e.message + hint;
+    }
+  }
+
+  async function runInference() {
+    if (!session || running) return;
+    const outputEl = $id('output');
+    const extraEl = $id('outExtra');
+    extraEl.textContent = '';
+    showWarn([]);
+
+    const parsed = parseTerms($id('expr').value);
+    if (parsed.error) {
+      $id('status').textContent = 'Input error.';
+      outputEl.textContent = '—';
+      showWarn([parsed.error], true);
+      return;
+    }
+    const sorted = canonicalize(parsed.terms);
+    const reordered = sorted.some((t, i) => t.i !== i);
+    const inputStr = formatTerms(sorted);
+    const prompt = [BOS_IDX, ...inputStr.split('').map(c => {
+      if (!(c in CHAR_TO_IDX)) throw new Error(`Character "${c}" is not in the vocabulary.`);
+      return CHAR_TO_IDX[c];
+    }), SEP_IDX];
+    if (prompt.length >= MAX_SEQ_LEN) {
+      $id('status').textContent = 'Input error.';
+      outputEl.textContent = '—';
+      showWarn([`Input is too long: ${prompt.length} tokens including markers, limit ${MAX_SEQ_LEN - 1}. Use fewer or smaller terms.`], true);
+      return;
+    }
+
+    const warnings = distributionWarnings(parsed.terms, reordered);
+    setBusy(true);
+    $id('status').textContent = `Running on canonical form: ${inputStr}`;
+    outputEl.textContent = '...';
+
+    try {
+      const buf = new Array(MAX_SEQ_LEN).fill(PAD_IDX);
+      prompt.forEach((tok, i) => buf[i] = tok);
+      let cur = prompt.length;
+      let done = false;
+      const vocabSize = CHARS.length;
+
+      while (!done && cur < MAX_SEQ_LEN) {
+        const inputTensor = new ort.Tensor('int64', BigInt64Array.from(buf.map(BigInt)), [1, MAX_SEQ_LEN]);
+        const results = await session.run({ input_ids: inputTensor });
+        const logits = results[session.outputNames[0]].data;
+        const off = (cur - 1) * vocabSize;
+        let maxVal = -Infinity, nextTok = 0;
+        for (let v = 0; v < vocabSize; v++) {
+          const val = logits[off + v];
+          if (val > maxVal) { maxVal = val; nextTok = v; }
+        }
+        buf[cur] = nextTok;
+        if (nextTok === EOS_IDX) done = true;
+        cur++;
+      }
+
+      if (!done) warnings.push(`Generation reached the ${MAX_SEQ_LEN}-token limit without an <EOS>. The output may be truncated.`);
+
+      const raw = buf.slice(prompt.length, cur - (done ? 1 : 0))
+        .map(idx => IDX_TO_CHAR[idx] ?? '').join('').trim();
+
+      // Show the raw model output, never a tidied version of it
+      const outParsed = parseTerms(raw);
+      if (outParsed.error) {
+        outputEl.textContent = raw || '(empty)';
+        warnings.push('The model output is not a well-formed polynomial, shown as-is.');
+      } else {
+        renderMath(outputEl, "f'(x) = " + toLatex(raw), raw);
+        const simp = simplify(outParsed.terms);
+        if (simp !== raw) {
+          extraEl.textContent = '';
+          const span = document.createElement('span');
+          extraEl.append('Combined like terms: ');
+          renderMath(span, toLatex(simp), simp);
+          extraEl.appendChild(span);
+        }
+      }
+      $id('status').textContent = done ? 'Inference complete.' : 'Inference stopped at the length limit.';
+      showWarn(warnings, false);
+    } catch (e) {
+      $id('status').textContent = 'Error during inference.';
+      outputEl.textContent = e.message;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // Theme switcher
+  (function () {
+    var root = document.documentElement;
+    var btn = $id('themeBtn');
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    function isDark() {
+      var t = root.getAttribute('data-theme');
+      return t ? t === 'dark' : mq.matches;
+    }
+    function updateBtn() { btn.textContent = isDark() ? 'Light mode' : 'Dark mode'; }
+    btn.addEventListener('click', function () {
+      var next = isDark() ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('theme', next); } catch (e) {}
+      updateBtn();
+    });
+    updateBtn();
+  })();
+
+  $id('runBtn').addEventListener('click', runInference);
+  $id('expr').addEventListener('input', renderInputPreview);
+  $id('expr').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); runInference(); }
+  });
+
+  // Deferred KaTeX scripts have run by DOMContentLoaded: render the demo preview and the article math
+  window.addEventListener('DOMContentLoaded', function () {
+    renderInputPreview();
+    if (window.renderMathInElement) {
+      renderMathInElement(document.querySelector('main'), {
+        delimiters: [{ left: '$', right: '$', display: false }],
+        ignoredClasses: ['demo-box'],
+        throwOnError: false
+      });
+    }
+  });
+  init();
+</script>
+</body>
+</html>
