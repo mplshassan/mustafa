@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Statistical Mafia – Mustafa Hassan</title>
+<meta name="description" content="An explainer on how to win at Mafia with Bayes’ Theorem.">
+<link rel="canonical" href="https://mplshassan.surge.sh/blog/statistical-mafia/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Statistical Mafia">
+<meta property="og:description" content="An explainer on how to win at Mafia with Bayes’ Theorem.">
+<meta property="og:url" content="https://mplshassan.surge.sh/blog/statistical-mafia/">
+<meta property="og:image" content="https://mplshassan.surge.sh/assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<script src="/assets/js/init.js"></script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/blog.css">
+<link rel="stylesheet" href="/assets/css/mathml.css">
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <h1 class="name"><a href="/">Mustafa Hassan</a></h1>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span>
+      </button>
+    </div>
+    <nav id="menu" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/projects/">Projects</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/resume/">Résumé</a>
+      <a href="/contact/">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <article class="post">
+    <p class="meta">September 2026 · Statistics</p>
+    <h1>Statistical Mafia</h1>
+    <p class="lead">An explainer on how to win at Mafia with Bayes’ Theorem.</p>
+
+    <h2 class="first">Intro</h2>
+    <p>Picture this: you are playing Mafia with your friends as a civilian. Your fellow civilians are dropping like flies, getting brutally killed by a solitary mafioso. You’re sitting there thinking to yourself</p>
+    <p>“Who is the murderer, and how do I stop them?”</p>
+    <p>Well, it turns out you do have a secret tool at your disposal: Bayes’ Theorem.</p>
+
+    <h2>What is Bayes’ Theorem?</h2>
+    <p>Bayes’ Theorem, named after English mathematician Thomas Bayes, deals with conditional probability. Conditional probability is simply the likelihood of an event occurring given another event that has already occurred. It is represented by the following equation.</p>
+    <math display="block"><mi>𝑃</mi><mrow><mo>(</mo><mrow><mi>𝐴</mi><mo lspace="0em" rspace="0em">|</mo><mi>𝐵</mi></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>𝑃</mi><mrow><mo>(</mo><mrow><mi>𝐴</mi><mo>∩</mo><mi>𝐵</mi></mrow><mo>)</mo></mrow></mrow><mrow><mi>𝑃</mi><mrow><mo>(</mo><mi>𝐵</mi><mo>)</mo></mrow></mrow></mfrac></math>
+    <p>Where</p>
+    <math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mi>𝑃</mi><mrow><mo>(</mo><mrow><mi>𝐴</mi><mo>∩</mo><mi>𝐵</mi></mrow><mo>)</mo></mrow></mtd><mtd><mo form="infix" lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mtext>Probability of </mtext><mspace width="0.2222em"/><mi>𝐴</mi><mspace width="0.2222em"/><mtext> and </mtext><mspace width="0.2222em"/><mi>𝐵</mi><mspace width="0.2222em"/><mtext> occurring.</mtext></mtd></mtr><mtr><mtd><mi>𝑃</mi><mrow><mo>(</mo><mi>𝐵</mi><mo>)</mo></mrow></mtd><mtd><mo form="infix" lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mtext>Probability of </mtext><mspace width="0.2222em"/><mi>𝐵</mi><mspace width="0.2222em"/><mtext> occurring.</mtext></mtd></mtr></mtable></math>
+    <p>Importantly, in order for conditional probability to work, <math><mi>𝑃</mi><mrow><mo>(</mo><mi>𝐵</mi><mo>)</mo></mrow><mo>≠</mo><mn>0</mn></math> since division by zero is undefined. Conditional probability is best understood as limiting the possibility of events to only where <math><mi>𝐵</mi></math> happens.</p>
+    <p>Bayes’ Theorem:</p>
+    <math display="block"><mi>𝑃</mi><mrow><mo>(</mo><mrow><mi>𝐴</mi><mo lspace="0em" rspace="0em">|</mo><mi>𝐵</mi></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mrow><mi>𝑃</mi><mrow><mo>(</mo><mrow><mi>𝐵</mi><mo lspace="0em" rspace="0em">|</mo><mi>𝐴</mi></mrow><mo>)</mo></mrow><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">⋅</mo><mi>𝑃</mi><mrow><mo>(</mo><mi>𝐴</mi><mo>)</mo></mrow></mrow><mrow><mi>𝑃</mi><mrow><mo>(</mo><mi>𝐵</mi><mo>)</mo></mrow></mrow></mfrac></math>
+    <p>Where</p>
+    <math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mi>𝑃</mi><mrow><mo>(</mo><mrow><mi>𝐴</mi><mo lspace="0em" rspace="0em">|</mo><mi>𝐵</mi></mrow><mo>)</mo></mrow></mtd><mtd><mo form="infix" lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝐴</mi><mspace width="0.2222em"/><mtext> occurs given </mtext><mspace width="0.2222em"/><mi>𝐵</mi><mi>.</mi></mtd></mtr><mtr><mtd><mi>𝑃</mi><mrow><mo>(</mo><mrow><mi>𝐵</mi><mo lspace="0em" rspace="0em">|</mo><mi>𝐴</mi></mrow><mo>)</mo></mrow></mtd><mtd><mo form="infix" lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mi>𝐵</mi><mspace width="0.2222em"/><mtext> occurs given </mtext><mspace width="0.2222em"/><mi>𝐴</mi><mi>.</mi></mtd></mtr><mtr><mtd><mi>𝑃</mi><mrow><mo>(</mo><mi>𝐵</mi><mo>)</mo></mrow></mtd><mtd><mo form="infix" lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mtext>Probability of </mtext><mspace width="0.2222em"/><mi>𝐵</mi><mspace width="0.2222em"/><mtext> occurring.</mtext></mtd></mtr><mtr><mtd><mi>𝑃</mi><mrow><mo>(</mo><mi>𝐴</mi><mo>)</mo></mrow></mtd><mtd><mo form="infix" lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mtext>Probability of </mtext><mspace width="0.2222em"/><mi>𝐴</mi><mspace width="0.2222em"/><mtext> occurring.</mtext></mtd></mtr></mtable></math>
+    <p>This is the most common representation of Bayes’ Theorem.</p>
+
+    <h2>What Are the Odds?</h2>
+    <p>Although the prior form of Bayes’ Theorem introduced is helpful, we don’t want to redo the probability calculation from scratch for every new clue. That’s where the odds form of Bayes’ Theorem comes in. The information we need for the odds form of Bayes’ Theorem is simple.</p>
+    <ul class="list"><li>Prior Odds</li><li>Likelihood Ratio</li><li>Posterior Odds</li></ul>
+    <p>Our formula collapses to a simpler version of Bayes’ Theorem:</p>
+    <math display="block"><msub><mi>𝑂</mi><mtext>post</mtext></msub><mo>=</mo><msub><mi>𝑂</mi><mtext>prior</mtext></msub><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mtext>LR</mtext></math>
+
+    <h2>Concrete Example</h2>
+    <p>To show the practicality of Bayes’ Theorem, it’s imperative to run through a practical example. Suppose we are playing a game of Mafia with our friends, where:</p>
+    <ul class="list"><li>1 person is a mafia member.</li><li>4 people are civilians.</li><li>You are a civilian.</li></ul>
+    <p>Since you know you are a civilian, the mafia member is one of the other four. In other words:</p>
+    <math display="block"><mtable class="multiline-equation"><mtr><mtd><mi>𝑃</mi><mrow><mo>(</mo><mrow><mi>𝐴</mi><mspace width="0.2222em"/><mtext> is a mafia member</mtext></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></mtd></mtr><mtr><mtd><mi>𝑃</mi><mrow><mo>(</mo><mrow><mi>𝐴</mi><mspace width="0.2222em"/><mtext> is a civilian</mtext></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mn>3</mn><mn>4</mn></mfrac></mtd></mtr></mtable></math>
+    <p>Our prior odds are 1:3. For every 1 way of being mafia, there are 3 ways of being a civilian.</p>
+    <p>Let’s say one of your friends starts to accuse another person thoroughly, and it makes you slightly suspicious. Then we come up with our own probability that they are mafia based on that info. For simplicity, we will give that clue a 60/40 split. 60% chance a mafia member would do that, and 40% chance a civilian would do that. With this, we can calculate our Likelihood Ratio (LR) as follows:</p>
+    <math display="block"><mtext>LR</mtext><mo>=</mo><mfrac><mn>0.60</mn><mn>0.40</mn></mfrac><mo>=</mo><mn>1.5</mn></math>
+    <p>Our new odds can be calculated as follows:</p>
+    <math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>Odds</mtext></mtd><mtd><mo form="infix">=</mo><mn>1</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mn>1.5</mn><mo>=</mo><mn>1.5</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn></mtd></mtr><mtr><mtd><mtext>Probability</mtext></mtd><mtd><mo form="infix">=</mo><mfrac><mn>1.5</mn><mn>4.5</mn></mfrac><mo>≈</mo><mn>33.33</mn><mi>%</mi></mtd></mtr></mtable></math>
+    <p>We went from a 25% to a 33% probability of our friend being the mafia member.</p>
+    <p>Let’s see what happens when our friend tells a big lie. We can give an 80/20 split. We then recalculate our LR and update our odds.</p>
+    <math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>LR</mtext></mtd><mtd><mo form="infix">=</mo><mfrac><mn>0.80</mn><mn>0.20</mn></mfrac><mo>=</mo><mn>4</mn></mtd></mtr><mtr><mtd><mtext>Odds</mtext></mtd><mtd><mo form="infix">=</mo><mn>1.5</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mn>4</mn><mo>=</mo><mn>6</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn></mtd></mtr><mtr><mtd><mtext>Probability</mtext></mtd><mtd><mo form="infix">=</mo><mfrac><mn>6</mn><mn>9</mn></mfrac><mo>≈</mo><mn>66.67</mn><mi>%</mi></mtd></mtr></mtable></math>
+    <p>The probability of our friend being the mafia member doubled after one clue!</p>
+    <p>Let’s see what happens when we find exonerating evidence. Our split for such a clue could be 30/70. Then we recalculate like before.</p>
+    <math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>LR</mtext></mtd><mtd><mo form="infix">=</mo><mfrac><mn>0.30</mn><mn>0.70</mn></mfrac><mo>≈</mo><mn>0.43</mn></mtd></mtr><mtr><mtd><mtext>Odds</mtext></mtd><mtd><mo form="infix">=</mo><mn>6</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mn>0.43</mn><mo>=</mo><mn>2.6</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn></mtd></mtr><mtr><mtd><mtext>Probability</mtext></mtd><mtd><mo form="infix">=</mo><mfrac><mn>2.6</mn><mn>5.6</mn></mfrac><mo>≈</mo><mn>46.43</mn><mi>%</mi></mtd></mtr></mtable></math>
+    <p>Notice how our compounding evidence builds a greater profile through each calculation. This is the power of Bayes’ Theorem at play.</p>
+
+    <h2>Conclusion</h2>
+    <p>Obviously, the example presented is a simplified version of how Mafia typically works in real life. There are many more roles (like doctor, detective, and sheriff) that complicate the considerations for setting our likelihood ratio for any given clue. Still, as demonstrated earlier, Bayes’ Theorem gives us a way to quantify our hunches, a method to think critically about how to weigh evidence, and a philosophy for how to use statistics to become the Sherlock Holmes of your (hopefully) friendly games of Mafia.</p>
+
+    <p><a href="https://github.com/mplshassan/statistical-mafia">Source on GitHub</a></p>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mustafa Hassan</span>
+    <div class="toggles">
+      <button class="toggles-pill" id="toggles-btn" type="button" aria-expanded="false" aria-controls="toggles-menu">
+        Toggles
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg>
+      </button>
+      <div class="toggles-menu" id="toggles-menu" hidden>
+        <button id="theme" type="button">Dark mode</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/js/chrome.js"></script>
+</body>
+</html>

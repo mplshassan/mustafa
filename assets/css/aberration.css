@@ -1,0 +1,19 @@
+/* chromatic aberration (js sets per-element red, green and blue offsets from lens position, cursor and slow drift) */
+a, h2, .fold-pill {
+  --rx: 0px; --ry: 0px; --bx: 0px; --by: 0px; --gx: 0px; --gy: 0px; --bl: .3px;
+  text-shadow: var(--rx) var(--ry) var(--bl) var(--tr), var(--bx) var(--by) var(--bl) var(--tb), var(--gx) var(--gy) var(--bl) var(--tg);
+}
+
+/* one-off glitch when the toggle is switched on */
+@keyframes ca-glitch {
+  0%, 100% { transform: none; }
+  18% { text-shadow: -5px 0 0 var(--ca-a), 5px 0 0 var(--ca-b); transform: translateX(1px); }
+  36% { text-shadow: 4px 1px 0 var(--ca-a), -4px -1px 0 var(--ca-b); transform: translateX(-1px); }
+  54% { text-shadow: -3px -1px 0 var(--ca-a), 3px 1px 0 var(--ca-b); transform: none; }
+  72% { text-shadow: 2px 0 0 var(--ca-a), -2px 0 0 var(--ca-b); }
+}
+.glitch { animation: ca-glitch .5s steps(1, end) 1; }
+
+html[data-ca="off"] a, html[data-ca="off"] h2 { text-shadow: none; }
+html[data-ca="off"] .glitch { animation: none; }
+@media (prefers-reduced-motion: reduce) { .glitch { animation: none; } }
