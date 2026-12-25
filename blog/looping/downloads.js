@@ -12,14 +12,18 @@
   var MONO = 'font-family:\'Paper Mono\',ui-monospace,Menlo,Consolas,monospace;font-feature-settings:"ss01" 1,"cv01" 1,"zero" 1;';
   var fontCss = null;
 
+  function dataUrl(path) {
+    return fetch(path).then(function (r) { return r.blob(); }).then(function (b) {
+      return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.readAsDataURL(b); });
+    });
+  }
+
   function esc(t) { return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
 
   function loadFont() {
     if (fontCss !== null) return Promise.resolve(fontCss);
-    return fetch('/assets/fonts/PaperMono.otf').then(function (r) { return r.blob(); }).then(function (b) {
-      return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.readAsDataURL(b); });
-    }).then(function (url) {
-      return (fontCss = '@font-face{font-family:\'Paper Mono\';src:url(' + url + ') format(\'opentype\');}');
+    return Promise.all([dataUrl('/assets/fonts/PaperMono.otf'), dataUrl('/assets/fonts/buenard-latin-wght-normal.woff2')]).then(function (u) {
+      return (fontCss = '@font-face{font-family:\'Paper Mono\';src:url(' + u[0] + ') format(\'opentype\');}@font-face{font-family:\'Buenard\';src:url(' + u[1] + ') format(\'woff2\');}');
     }, function () { return (fontCss = ''); });
   }
 
@@ -45,7 +49,7 @@
     var out = '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
       '<style>' + font + '.m{' + MONO + '}</style>' +
       '<rect width="100%" height="100%" fill="' + body.backgroundColor + '"/>' +
-      '<text x="' + pad + '" y="' + (pad + 16) + '" font-family="Georgia,serif" font-size="22" fill="' + body.color + '">' + esc(c.title) + '</text>' +
+      '<text x="' + pad + '" y="' + (pad + 16) + '" font-family="Buenard,Georgia,serif" font-size="22" fill="' + body.color + '">' + esc(c.title) + '</text>' +
       '<g transform="translate(' + pad + ',' + legendY + ')">' + legend + '</g>' +
       '<svg x="' + pad + '" y="' + chartY + '" width="' + vb.width + '" height="' + vb.height + '" viewBox="0 0 ' + vb.width + ' ' + vb.height + '" overflow="visible">' + inner + '</svg>' +
       '<text class="m" x="' + pad + '" y="' + footY + '" font-size="12" fill="' + muted + '">' + esc(SOURCE) + '</text></svg>';

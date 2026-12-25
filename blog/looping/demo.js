@@ -222,15 +222,6 @@
     if (e.key === 'Enter') { e.preventDefault(); runInference(); }
   });
 
-  // Deferred KaTeX scripts have run by DOMContentLoaded: render the demo preview and the article math
-  window.addEventListener('DOMContentLoaded', function () {
-    renderInputPreview();
-    if (window.renderMathInElement) {
-      renderMathInElement(document.querySelector('main'), {
-        delimiters: [{ left: '$', right: '$', display: false }],
-        ignoredClasses: ['demo-box'],
-        throwOnError: false
-      });
-    }
-  });
+  // the deferred KaTeX script has run by DOMContentLoaded
+  window.addEventListener('DOMContentLoaded', renderInputPreview);
   init();

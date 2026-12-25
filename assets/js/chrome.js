@@ -8,7 +8,12 @@ const label = () => { theme.textContent = isDark() ? 'Light mode' : 'Dark mode';
 burger.addEventListener('click', () => setMenu(burger.getAttribute('aria-expanded') !== 'true'));
 tBtn.addEventListener('click', () => setToggles(tMenu.hidden));
 document.addEventListener('click', (e) => { if (!tMenu.contains(e.target) && !tBtn.contains(e.target)) setToggles(false); });
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { setToggles(false); setMenu(false); } });
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (!tMenu.hidden) { setToggles(false); tBtn.focus(); }
+  else if (menu.classList.contains('open')) { setMenu(false); burger.focus(); }
+});
+document.addEventListener('viewchange', () => setMenu(false));
 theme.addEventListener('click', () => {
   const next = isDark() ? 'light' : 'dark';
   root.setAttribute('data-theme', next);

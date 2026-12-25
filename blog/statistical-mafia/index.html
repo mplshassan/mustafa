@@ -12,28 +12,31 @@
 <meta property="og:url" content="https://mplshassan.surge.sh/blog/statistical-mafia/">
 <meta property="og:image" content="https://mplshassan.surge.sh/assets/img/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta property="article:published_time" content="2026-09-25">
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="preload" href="/assets/fonts/buenard-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/js/init.js"></script>
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/blog.css">
-<link rel="stylesheet" href="/assets/css/mathml.css">
+<script defer src="/assets/js/toc.js"></script>
+<noscript><style>nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; } nav a { font-size: var(--body); } .burger { display: none; }</style></noscript>
 </head>
 <body>
 
 <header>
   <div class="wrap">
     <div class="bar">
-      <h1 class="name"><a href="/">Mustafa Hassan</a></h1>
+      <p class="name"><a href="/">Mustafa Hassan</a></p>
       <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">
         <span></span><span></span>
       </button>
     </div>
     <nav id="menu" aria-label="Main">
       <a href="/">Home</a>
-      <a href="/projects/">Projects</a>
+      <a href="/projects">Projects</a>
       <a href="/blog/" aria-current="page">Blog</a>
-      <a href="/resume/">Résumé</a>
-      <a href="/contact/">Contact</a>
+      <a href="/resume">Résumé</a>
+      <a href="/contact">Contact</a>
     </nav>
   </div>
 </header>
@@ -41,11 +44,12 @@
 <main>
   <div class="wrap">
     <article class="post">
-    <p class="meta">September 2026 · Statistics</p>
+    <p class="meta"><time datetime="2026-09-25">September 25, 2026</time> · Statistics</p>
     <h1>Statistical Mafia</h1>
     <p class="lead">An explainer on how to win at Mafia with Bayes’ Theorem.</p>
 
-    <h2 class="first">Intro</h2>
+
+    <h2>Intro</h2>
     <p>Picture this: you are playing Mafia with your friends as a civilian. Your fellow civilians are dropping like flies, getting brutally killed by a solitary mafioso. You’re sitting there thinking to yourself</p>
     <p>“Who is the murderer, and how do I stop them?”</p>
     <p>Well, it turns out you do have a secret tool at your disposal: Bayes’ Theorem.</p>
@@ -83,7 +87,7 @@
     <math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>LR</mtext></mtd><mtd><mo form="infix">=</mo><mfrac><mn>0.80</mn><mn>0.20</mn></mfrac><mo>=</mo><mn>4</mn></mtd></mtr><mtr><mtd><mtext>Odds</mtext></mtd><mtd><mo form="infix">=</mo><mn>1.5</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mn>4</mn><mo>=</mo><mn>6</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn></mtd></mtr><mtr><mtd><mtext>Probability</mtext></mtd><mtd><mo form="infix">=</mo><mfrac><mn>6</mn><mn>9</mn></mfrac><mo>≈</mo><mn>66.67</mn><mi>%</mi></mtd></mtr></mtable></math>
     <p>The probability of our friend being the mafia member doubled after one clue!</p>
     <p>Let’s see what happens when we find exonerating evidence. Our split for such a clue could be 30/70. Then we recalculate like before.</p>
-    <math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>LR</mtext></mtd><mtd><mo form="infix">=</mo><mfrac><mn>0.30</mn><mn>0.70</mn></mfrac><mo>≈</mo><mn>0.43</mn></mtd></mtr><mtr><mtd><mtext>Odds</mtext></mtd><mtd><mo form="infix">=</mo><mn>6</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mn>0.43</mn><mo>=</mo><mn>2.6</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn></mtd></mtr><mtr><mtd><mtext>Probability</mtext></mtd><mtd><mo form="infix">=</mo><mfrac><mn>2.6</mn><mn>5.6</mn></mfrac><mo>≈</mo><mn>46.43</mn><mi>%</mi></mtd></mtr></mtable></math>
+    <math display="block"><mtable class="multiline-equation aligned"><mtr><mtd><mtext>LR</mtext></mtd><mtd><mo form="infix">=</mo><mfrac><mn>0.30</mn><mn>0.70</mn></mfrac><mo>≈</mo><mn>0.43</mn></mtd></mtr><mtr><mtd><mtext>Odds</mtext></mtd><mtd><mo form="infix">=</mo><mn>6</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn><mo lspace="0.2222222222222222em" rspace="0.2222222222222222em">×</mo><mfrac><mn>3</mn><mn>7</mn></mfrac><mo>≈</mo><mn>2.57</mn><mo lspace="0.2777777777777778em" rspace="0.2777777777777778em">:</mo><mn>3</mn></mtd></mtr><mtr><mtd><mtext>Probability</mtext></mtd><mtd><mo form="infix">=</mo><mfrac><mn>2.57</mn><mn>5.57</mn></mfrac><mo>≈</mo><mn>46.15</mn><mi>%</mi></mtd></mtr></mtable></math>
     <p>Notice how our compounding evidence builds a greater profile through each calculation. This is the power of Bayes’ Theorem at play.</p>
 
     <h2>Conclusion</h2>

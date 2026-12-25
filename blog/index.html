@@ -6,11 +6,19 @@
 <title>Blog – Mustafa Hassan</title>
 <meta name="description" content="Writing by Mustafa Hassan.">
 <link rel="canonical" href="https://mplshassan.surge.sh/blog/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Blog">
+<meta property="og:description" content="Writing by Mustafa Hassan.">
+<meta property="og:url" content="https://mplshassan.surge.sh/blog/">
+<meta property="og:image" content="https://mplshassan.surge.sh/assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="preload" href="/assets/fonts/buenard-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/js/init.js"></script>
 <link rel="stylesheet" href="/assets/css/site.css">
-<link rel="stylesheet" href="/assets/css/aberration.css">
 <link rel="stylesheet" href="/assets/css/blog.css">
+<link rel="stylesheet" href="/assets/css/aberration.css">
+<noscript><style>nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; } nav a { font-size: var(--body); } .burger { display: none; }</style></noscript>
 </head>
 <body>
 
@@ -19,17 +27,17 @@
 <header>
   <div class="wrap">
     <div class="bar">
-      <h1 class="name"><a href="/">Mustafa Hassan</a></h1>
+      <p class="name"><a href="/">Mustafa Hassan</a></p>
       <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">
         <span></span><span></span>
       </button>
     </div>
     <nav id="menu" aria-label="Main">
       <a href="/">Home</a>
-      <a href="/projects/">Projects</a>
+      <a href="/projects">Projects</a>
       <a href="/blog/" aria-current="page">Blog</a>
-      <a href="/resume/">Résumé</a>
-      <a href="/contact/">Contact</a>
+      <a href="/resume">Résumé</a>
+      <a href="/contact">Contact</a>
     </nav>
   </div>
 </header>
@@ -37,19 +45,22 @@
 <main>
   <div class="wrap">
     <section class="page">
-      <h2 class="sr-only">Blog</h2>
-      <ul class="posts">
-        <li>
-          <a href="/blog/looping/">Looping Through Calculus</a>
-          <span class="meta">November 2026</span>
-          <p>Training a weight-shared recurrent transformer to compute symbolic derivatives in the browser.</p>
-        </li>
-        <li>
-          <a href="/blog/statistical-mafia/">Statistical Mafia</a>
-          <span class="meta">September 2026</span>
-          <p>An explainer on how to win at Mafia with Bayes’ Theorem.</p>
-        </li>
-      </ul>
+      <h1 class="sr-only">Blog</h1>
+      <article class="entry">
+        <h2><a href="/blog/cesaro-summability/">Cesàro Summability</a></h2>
+        <p class="meta"><time datetime="2026-12-24">December 24, 2026</time> · Real Analysis</p>
+        <p>Notes on Cesàro summability, Abel summability, and an application to reinforcement learning from a Directed Reading Program.</p>
+      </article>
+      <article class="entry">
+        <h2><a href="/blog/looping/">Looping Through Calculus</a></h2>
+        <p class="meta"><time datetime="2026-11-29">November 29, 2026</time> · Machine Learning</p>
+        <p>Training a weight-shared recurrent transformer to compute symbolic derivatives in the browser.</p>
+      </article>
+      <article class="entry">
+        <h2><a href="/blog/statistical-mafia/">Statistical Mafia</a></h2>
+        <p class="meta"><time datetime="2026-09-25">September 25, 2026</time> · Statistics</p>
+        <p>An explainer on how to win at Mafia with Bayes’ Theorem.</p>
+      </article>
     </section>
   </div>
 </main>

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cesàro Summability – Mustafa Hassan</title>
+<meta name="description" content="Notes on Cesàro summability, Abel summability, and an application to reinforcement learning from a Directed Reading Program.">
+<link rel="canonical" href="https://mplshassan.surge.sh/blog/cesaro-summability/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cesàro Summability">
+<meta property="og:description" content="Notes on Cesàro summability, Abel summability, and an application to reinforcement learning from a Directed Reading Program.">
+<meta property="og:url" content="https://mplshassan.surge.sh/blog/cesaro-summability/">
+<meta property="og:image" content="https://mplshassan.surge.sh/assets/img/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="article:published_time" content="2026-12-24">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
+<link rel="preload" href="/assets/fonts/buenard-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script src="/assets/js/init.js"></script>
+<link rel="stylesheet" href="/assets/css/site.css">
+<link rel="stylesheet" href="/assets/css/blog.css">
+<script defer src="/assets/js/toc.js"></script>
+<noscript><style>nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; } nav a { font-size: var(--body); } .burger { display: none; }</style></noscript>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="bar">
+      <p class="name"><a href="/">Mustafa Hassan</a></p>
+      <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span>
+      </button>
+    </div>
+    <nav id="menu" aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/projects">Projects</a>
+      <a href="/blog/" aria-current="page">Blog</a>
+      <a href="/resume">Résumé</a>
+      <a href="/contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <article class="post">
+    <p class="meta"><time datetime="2026-12-24">December 24, 2026</time> · Real Analysis</p>
+    <h1>Cesàro Summability</h1>
+    <p class="lead">Notes on Cesàro summability, Abel summability, and an application to reinforcement learning from a Directed Reading Program.</p>
+
+
+    <h2>Background</h2>
+    <p>This past semester, I participated in a Directed Reading Program (DRP) at the University of Minnesota. I read <em>The Elements of Real Analysis</em> by Robert G. Bartle and covered a variety of topics (set notation, fields and the real number system, etc.). One of the final sections was on convergence, where I learned about the technique I ended up presenting on: Cesàro summability.</p>
+    <p>This post is meant to serve as a way to commemorate this experience.</p>
+
+    <h2>Defining Cesàro Summability</h2>
+    <p>The notion of convergence in mathematics is binary: either the limit converges or it diverges. Sometimes, when we have a sequence or series that oscillates, we still want to assign a meaningful value. That’s where Cesàro summability comes in.</p>
+
+    <h3>Sequences</h3>
+    <p>Let <math><mi>𝑋</mi><mo>=</mo><mrow><mo>(</mo><msub><mi>𝑥</mi><mi>𝑛</mi></msub><mo>)</mo></mrow></math> be a sequence in <math><msup><mi>ℝ</mi><mi>𝑝</mi></msup></math>, with <math><mi>𝑛</mi></math>th term <math><msub><mi>𝑥</mi><mi>𝑛</mi></msub></math>. Its <math><mi>𝑛</mi></math>th <em>arithmetic mean</em> is</p>
+    <math display="block"><msub><mi>𝜎</mi><mi>𝑛</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>𝑥</mi><mn>1</mn></msub><mo>+</mo><msub><mi>𝑥</mi><mn>2</mn></msub><mo>+</mo><mo>⋯</mo><mo>+</mo><msub><mi>𝑥</mi><mi>𝑛</mi></msub></mrow><mi>𝑛</mi></mfrac></math>
+    <p><math><mi>𝑋</mi></math> is <em>Cesàro summable</em> to <math><mi>𝜎</mi></math> if <math><msub><mi>𝜎</mi><mi>𝑛</mi></msub><mo>→</mo><mi>𝜎</mi></math>.</p>
+
+    <h3>Series</h3>
+    <p>For <math><mo>∑</mo><msub><mi>𝑎</mi><mi>𝑛</mi></msub></math>, let <math><msub><mi>𝑠</mi><mi>𝑛</mi></msub><mo>=</mo><msub><mi>𝑎</mi><mn>1</mn></msub><mo>+</mo><mo>⋯</mo><mo>+</mo><msub><mi>𝑎</mi><mi>𝑛</mi></msub></math> be the <math><mi>𝑛</mi></math>th partial sum. The series is <em>Cesàro summable</em> to <math><mi>𝐴</mi></math> if</p>
+    <math display="block"><msub><mi>𝜎</mi><mi>𝑛</mi></msub><mo>=</mo><mfrac><mrow><msub><mi>𝑠</mi><mn>1</mn></msub><mo>+</mo><mo>⋯</mo><mo>+</mo><msub><mi>𝑠</mi><mi>𝑛</mi></msub></mrow><mi>𝑛</mi></mfrac><mo>→</mo><mi>𝐴</mi></math>
+
+    <h2>Regularity and Grandi’s Series</h2>
+    <p>Summability methods are meant to be extensions. That is, we don’t want it to be the case where a sequence or series that already converges ordinarily suddenly doesn’t underneath a new method. Thus <strong>regularity</strong> ensures that summability methods stay as extensions rather than deviations.</p>
+    <p><strong>Theorem (Regularity).</strong> If <math><msub><mi>𝑥</mi><mi>𝑛</mi></msub><mo>→</mo><mi>𝑥</mi></math>, then <math><msub><mi>𝜎</mi><mi>𝑛</mi></msub><mo>→</mo><mi>𝑥</mi></math>.</p>
+    <p>So if a sequence or series already converges in the usual sense, its Cesàro mean converges to the exact same value. The reverse, however, does not have to hold.</p>
+
+    <h3>Example: Grandi’s Series</h3>
+    <p>Consider Grandi’s series:</p>
+    <math display="block"><munderover><mo>∑</mo><mrow><mi>𝑛</mi><mo>=</mo><mn>1</mn></mrow><mo>∞</mo></munderover><msub><mi>𝑎</mi><mi>𝑛</mi></msub><mo>=</mo><mn>1</mn><mo>−</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>−</mo><mn>1</mn><mo>+</mo><mo>⋯</mo><mo>,</mo><mspace width="2em"/><msub><mi>𝑎</mi><mi>𝑛</mi></msub><mo>=</mo><msup><mrow><mo>(</mo><mrow><mo>−</mo><mn>1</mn></mrow><mo>)</mo></mrow><mrow><mi>𝑛</mi><mo>+</mo><mn>1</mn></mrow></msup></math>
+    <ul class="list">
+      <li><strong>Ordinary convergence:</strong> <math><msub><mi>𝑎</mi><mi>𝑛</mi></msub></math> does not tend to <math><mn>0</mn></math>, so the series diverges by the <math><mi>𝑛</mi></math>th term divergence test.</li>
+      <li><strong>Cesàro summability:</strong> The partial sums are <math><msub><mi>𝑠</mi><mi>𝑛</mi></msub><mo>=</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mo>…</mo></math>, giving arithmetic means <math><msub><mi>𝜎</mi><mi>𝑛</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math> for even <math><mi>𝑛</mi></math> and <math><msub><mi>𝜎</mi><mi>𝑛</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mo>+</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>𝑛</mi></mrow></mfrac></math> for odd <math><mi>𝑛</mi></math>. Taking <math><mi>𝑛</mi><mo>→</mo><mo>∞</mo></math> gives <math><msub><mi>𝜎</mi><mi>𝑛</mi></msub><mo>→</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></math>.</li>
+    </ul>
+    <p>In summary:</p>
+    <ul class="list">
+      <li>Convergent <math><mo>⟹</mo></math> Cesàro summable (same value)</li>
+      <li>Convergent <math><mo>⟸</mo></math><math><mspace width="0.1em"/><mo>/</mo></math> Cesàro summable (Grandi’s series)</li>
+    </ul>
+
+    <h2>Abel Summability</h2>
+    <p>Another summability method (widely used in Fourier analysis) is Abel summability, which evaluates a power series as you approach the unit circle from inside.</p>
+    <p><strong>Definition.</strong> <math><munderover><mo>∑</mo><mrow><mi>𝑛</mi><mo>=</mo><mn>1</mn></mrow><mo>∞</mo></munderover><msub><mi>𝑎</mi><mi>𝑛</mi></msub></math> is <em>Abel summable</em> to <math><mi>𝐴</mi></math> if <math><mi>𝑓</mi><mrow><mo>(</mo><mi>𝑟</mi><mo>)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>𝑛</mi><mo>=</mo><mn>1</mn></mrow><mo>∞</mo></munderover><msub><mi>𝑎</mi><mi>𝑛</mi></msub><msup><mi>𝑟</mi><mi>𝑛</mi></msup></math> converges for all <math><mn>0</mn><mo>≤</mo><mi>𝑟</mi><mo>&lt;</mo><mn>1</mn></math> and</p>
+    <math display="block"><munder><mi>lim</mi><mrow><mi>𝑟</mi><mo>→</mo><msup><mn>1</mn><mo>−</mo></msup></mrow></munder><mi>𝑓</mi><mrow><mo>(</mo><mi>𝑟</mi><mo>)</mo></mrow><mo>=</mo><mi>𝐴</mi></math>
+    <p>For Grandi’s series, we get</p>
+    <math display="block"><mi>𝑓</mi><mrow><mo>(</mo><mi>𝑟</mi><mo>)</mo></mrow><mo>=</mo><mi>𝑟</mi><mo>−</mo><msup><mi>𝑟</mi><mn>2</mn></msup><mo>+</mo><msup><mi>𝑟</mi><mn>3</mn></msup><mo>−</mo><mo>⋯</mo><mo>=</mo><mfrac><mi>𝑟</mi><mrow><mn>1</mn><mo>+</mo><mi>𝑟</mi></mrow></mfrac><mo>→</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mspace width="1.5em"/><mtext>as </mtext><mi>𝑟</mi><mo>→</mo><msup><mn>1</mn><mo>−</mo></msup></math>
+    <p>which matches the Cesàro sum.</p>
+
+    <h3>Cesàro vs. Abel Summability</h3>
+    <p><strong>Theorem.</strong> If a series is Cesàro summable to <math><mi>𝐴</mi></math>, then it is Abel summable to <math><mi>𝐴</mi></math>.</p>
+    <p>Abel summability is strictly broader than Cesàro summability. For example, for <math><mn>1</mn><mo>−</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>−</mo><mn>4</mn><mo>+</mo><mo>⋯</mo></math> (which is not Cesàro summable), we have</p>
+    <math display="block"><mi>𝑓</mi><mrow><mo>(</mo><mi>𝑟</mi><mo>)</mo></mrow><mo>=</mo><mi>𝑟</mi><mo>−</mo><mn>2</mn><msup><mi>𝑟</mi><mn>2</mn></msup><mo>+</mo><mn>3</mn><msup><mi>𝑟</mi><mn>3</mn></msup><mo>−</mo><mo>⋯</mo><mo>=</mo><mfrac><mi>𝑟</mi><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><mi>𝑟</mi></mrow><mo>)</mo></mrow><mn>2</mn></msup></mfrac><mo>→</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><mspace width="1.5em"/><mtext>as </mtext><mi>𝑟</mi><mo>→</mo><msup><mn>1</mn><mo>−</mo></msup></math>
+    <p>Putting the pieces together gives the chain of inclusions:</p>
+    <math display="block"><mtext>Convergent</mtext><mo>⊂</mo><mtext>Cesàro summable</mtext><mo>⊂</mo><mtext>Abel summable</mtext></math>
+
+    <h2>Application: Reinforcement Learning</h2>
+    <p>Cesàro and Abel summability also show up naturally when comparing long-run performance in reinforcement learning.</p>
+    <p>Suppose an agent alternates between two states, starting in the reward-<math><mn>1</mn></math> state, producing the reward sequence</p>
+    <math display="block"><mtext>rewards: </mtext><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mo>…</mo></math>
+    <ul class="list">
+      <li><strong>Average reward (Cesàro):</strong> Averaging over steps gives <math><mfrac><mn>1</mn><mn>2</mn></mfrac></math> per step.</li>
+      <li><strong>Discounting (Abel):</strong> With discount factor <math><mn>0</mn><mo>≤</mo><mi>𝛾</mi><mo>&lt;</mo><mn>1</mn></math>, the discounted return (scaled by <math><mn>1</mn><mo>−</mo><mi>𝛾</mi></math>) is</li>
+    </ul>
+    <math display="block"><mrow><mo>(</mo><mrow><mn>1</mn><mo>−</mo><mi>𝛾</mi></mrow><mo>)</mo></mrow><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>𝛾</mi><mn>2</mn></msup><mo>+</mo><msup><mi>𝛾</mi><mn>4</mn></msup><mo>+</mo><mo>⋯</mo></mrow><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mi>𝛾</mi></mrow></mfrac><mo>→</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mspace width="1.5em"/><mtext>as </mtext><mi>𝛾</mi><mo>→</mo><msup><mn>1</mn><mo>−</mo></msup></math>
+
+    <h2>Wrap-Up</h2>
+    <p>The DRP experience was definitely a unique one for me. It made me engage with mathematics beyond solving computational problems. It was my very first introduction to Overleaf and LaTeX (which made me miss Typst). Overall, I’m glad to have gone through this experience and I hope that someday I will create another write-up on a new DRP topic.</p>
+    </article>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Mustafa Hassan</span>
+    <div class="toggles">
+      <button class="toggles-pill" id="toggles-btn" type="button" aria-expanded="false" aria-controls="toggles-menu">
+        Toggles
+        <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 7.5 6 4l3.5 3.5"/></svg>
+      </button>
+      <div class="toggles-menu" id="toggles-menu" hidden>
+        <button id="theme" type="button">Dark mode</button>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="/assets/js/chrome.js"></script>
+</body>
+</html>

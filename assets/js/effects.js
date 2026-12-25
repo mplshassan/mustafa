@@ -83,11 +83,11 @@ function isDark() { var t = root.getAttribute('data-theme'); return t ? t === 'd
 
   // fringes: each link, heading and pill gets its own red, green and blue offsets
   var targets = [], sm = { x: 0.5, y: 0.5 }, lastTick = 0;
-  var VARS = ['--rx', '--ry', '--bx', '--by', '--gx', '--gy', '--bl', '--ro'];
+  var VARS = ['--rx', '--ry', '--bx', '--by', '--gx', '--gy', '--bl'];
   function collectTargets() {
-    targets = Array.prototype.map.call(document.querySelectorAll('a, h2:not(.fold-h), .fold-pill'), function (el) {
+    targets = Array.prototype.map.call(document.querySelectorAll('a, h2'), function (el) {
       var fs = parseFloat(getComputedStyle(el).fontSize) || 18;
-      return { el: el, fold: el.closest('.fold'), pill: el.classList.contains('fold-pill'), seed: Math.random(), sf: Math.min(1.8, Math.max(0.7, fs / 22)), last: '' };
+      return { el: el, seed: Math.random(), sf: Math.min(1.8, Math.max(0.7, fs / 22)), last: '' };
     });
   }
   function tick(now) {
@@ -103,21 +103,18 @@ function isDark() { var t = root.getAttribute('data-theme'); return t ? t === 'd
       var vx = ((r.left + r.right) / 2 - W / 2) / (W / 2), vy = ((r.top + r.bottom) / 2 - H / 2) / (H / 2);
       var prox = has ? Math.max(0, 1 - Math.hypot(Math.max(r.left - mx, 0, mx - r.right), Math.max(r.top - my, 0, my - r.bottom)) / 200) : 0;
       if (document.activeElement === t.el) prox = 1;
-      var open = t.pill && t.fold && t.fold.classList.contains('open') ? 1 : 0;
-      var k = (0.4 + prox * 0.9 + open * 0.3) * t.sf * (t.pill ? 1.8 : 1);
+      var k = (0.4 + prox * 0.9) * t.sf;
       // each element gets its own skew and slow drift so no two look alike
       var a = (t.seed - 0.5) * 0.9, cs = Math.cos(a), sn = Math.sin(a);
       var bx = vx * 2 + ca.lx + Math.sin(now * 0.0006 + t.seed * 20) * 0.5;
       var by = vy * 1.4 + ca.ly + Math.cos(now * 0.0008 + t.seed * 33) * 0.4;
       var ux = bx * cs - by * sn, uy = bx * sn + by * cs, m = 1.1 + t.seed * 0.35;
-      var v = [-ux * k, -uy * k, ux * k * m, uy * k * m, -uy * k * 0.35, ux * k * 0.35, 0.25 + prox * 0.35, 0.35 + prox * 0.5 + open * 0.15]
+      var v = [-ux * k, -uy * k, ux * k * m, uy * k * m, -uy * k * 0.35, ux * k * 0.35, 0.25 + prox * 0.35]
         .map(function (n) { return n.toFixed(2); });
-      if (t.pill) v.push((mx - r.left).toFixed(0), (my - r.top).toFixed(0), prox.toFixed(2));
       var key = v.join();
       if (key === t.last) return;
       t.last = key;
-      VARS.forEach(function (name, n) { t.el.style.setProperty(name, v[n] + (n < 7 ? 'px' : '')); });
-      if (t.pill) { t.el.style.setProperty('--mx', v[8] + 'px'); t.el.style.setProperty('--my', v[9] + 'px'); t.el.style.setProperty('--gp', v[10]); }
+      VARS.forEach(function (name, n) { t.el.style.setProperty(name, v[n] + 'px'); });
     });
   }
   function loop(now) {
@@ -125,11 +122,8 @@ function isDark() { var t = root.getAttribute('data-theme'); return t ? t === 'd
     if (!ca.on || document.hidden || now - lastTick < 33) return;
     lastTick = now; tick(now);
   }
-  collectTargets();
-  if (!reduceMotion) requestAnimationFrame(loop);
-
-
 collectTargets();
 if (!reduceMotion) requestAnimationFrame(loop); else tick(0);
-addEventListener('resize', function () { sizeSnow(); seedSnow(); collectTargets(); });
+addEventListener('resize', function () { sizeSnow(); seedSnow(); collectTargets(); if (reduceMotion) tick(0); });
+document.addEventListener('viewchange', function () { if (reduceMotion) tick(0); });
 })();

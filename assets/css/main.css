@@ -1,0 +1,28 @@
+/* home, contact and résumé. Shared styles are in site.css. */
+section { max-width: var(--measure); margin: 0 auto; }
+section[hidden] { display: none; }
+
+/* home */
+#home:not([hidden]) { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; max-width: 60rem; min-height: max(52vh, 320px); }
+.lede { margin: 0; font-size: clamp(2rem, 5.4vw, 3.8rem); font-weight: 400; line-height: 1.22; letter-spacing: -.012em; text-wrap: balance; }
+.hi { display: block; }
+.rot { display: block; position: relative; }
+.rot .w { display: inline-block; white-space: nowrap; }
+.rot .ch { display: inline-block; }
+.rot .ghost { position: absolute; pointer-events: none; }
+.gold { color: var(--gold); }
+
+/* contact */
+#contact:not([hidden]) { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; max-width: 60rem; min-height: max(52vh, 320px); }
+.big { margin: 0 0 .2em; }
+.big a {
+  color: var(--text); font-size: clamp(1.6rem, 5vw, 3.2rem); line-height: 1.25; letter-spacing: -.015em; overflow-wrap: anywhere;
+  text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .2em;
+}
+.copy { margin: 0 0 1.4em; padding: 0; font-family: var(--mono); font-size: var(--fs-small); color: var(--muted); background: none; border: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+#projects h2:not(.sr-only) { scroll-margin-top: 24px; }
+#resume > h2 { margin-bottom: 8px; }
+#resume > h2:first-of-type { margin-top: 0; }
+.role { margin: 0; font-weight: 700; }
+.job { margin-bottom: 1.6em; }

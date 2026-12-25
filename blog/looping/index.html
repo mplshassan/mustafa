@@ -12,32 +12,34 @@
 <meta property="og:url" content="https://mplshassan.surge.sh/blog/looping/">
 <meta property="og:image" content="https://mplshassan.surge.sh/assets/img/og-image.png">
 <meta name="twitter:card" content="summary_large_image">
+<meta property="article:published_time" content="2026-11-29">
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon.svg">
-<link rel="preload" href="/assets/fonts/PaperMono.otf" as="font" type="font/otf" crossorigin>
+<link rel="preload" href="/assets/fonts/buenard-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/assets/js/init.js"></script>
 <link rel="stylesheet" href="/assets/css/site.css">
 <link rel="stylesheet" href="/assets/css/blog.css">
+<script defer src="/assets/js/toc.js"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<noscript><style>nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; } nav a { font-size: var(--body); } .burger { display: none; }</style></noscript>
 </head>
 <body>
 
 <header>
   <div class="wrap">
     <div class="bar">
-      <h1 class="name"><a href="/">Mustafa Hassan</a></h1>
+      <p class="name"><a href="/">Mustafa Hassan</a></p>
       <button class="burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu">
         <span></span><span></span>
       </button>
     </div>
     <nav id="menu" aria-label="Main">
       <a href="/">Home</a>
-      <a href="/projects/">Projects</a>
+      <a href="/projects">Projects</a>
       <a href="/blog/" aria-current="page">Blog</a>
-      <a href="/resume/">Résumé</a>
-      <a href="/contact/">Contact</a>
+      <a href="/resume">Résumé</a>
+      <a href="/contact">Contact</a>
     </nav>
   </div>
 </header>
@@ -45,10 +47,13 @@
 <main>
   <div class="wrap">
     <article class="post">
-  <p class="meta">November 2026 · Machine Learning</p>
-  <h1>Looping Through Calculus</h1>
-  <p class="lead">Most transformers improve by stacking more layers. What if instead of adding more we do more with the layers we have? That's the philosophy behind looped transformers, an architecture that's been used in models such as Thinking Machines' Inkling 2 Mini<sup class="cite"><a href="#ref1">[1]</a></sup> and Z.ai's GLM-5.4<sup class="cite"><a href="#ref2">[2]</a></sup>. Inkling 2 Mini loops 12 layers three times; GLM-5.4 loops 28 layers two times. To understand it better, I took inspiration from David Louapre's write-up on looped transformers<sup class="cite"><a href="#ref3">[3]</a></sup> and I set out to train my own model from scratch to differentiate polynomials.</p>
-  <h2 class="first">Try it</h2>
+    <p class="meta"><time datetime="2026-11-29">November 29, 2026</time> · Machine Learning</p>
+    <h1>Looping Through Calculus</h1>
+    <p class="lead">Training a weight-shared recurrent transformer to compute symbolic derivatives in the browser.</p>
+
+
+  <p>Most transformers improve by stacking more layers. What if instead of adding more we do more with the layers we have? That's the philosophy behind looped transformers, an architecture that's been used in models such as Thinking Machines' Inkling 2 Mini<sup class="cite"><a href="#ref1">[1]</a></sup> and Z.ai's GLM-5.4<sup class="cite"><a href="#ref2">[2]</a></sup>. Inkling 2 Mini loops 12 layers three times; GLM-5.4 loops 28 layers two times. To understand it better, I took inspiration from David Louapre's write-up on looped transformers<sup class="cite"><a href="#ref3">[3]</a></sup> and I set out to train my own model from scratch to differentiate polynomials.</p>
+  <h2>Try it</h2>
   <div class="demo-box">
     <div class="status" id="status" aria-live="polite">Loading ONNX model...</div>
 
@@ -87,7 +92,7 @@
   </div>
 
   <div class="chart-wrap">
-    <p class="caption">The $k=4$ model run with a different number of loops at inference. One loop already gets 98.5%, two reach 100%, and eight drops slightly to 99.8%. The clean stop rate stays at 100%.</p>
+    <p class="caption">The <math><mi>k</mi><mo>=</mo><mn>4</mn></math> model run with a different number of loops at inference. One loop already gets 98.5%, two reach 100%, and eight drops slightly to 99.8%. The clean stop rate stays at 100%.</p>
     <div class="legend"><span><i style="background:var(--c1)"></i>Exact match</span><span><i style="background:var(--c2)"></i>Token accuracy (dashed)</span></div>
     <svg class="chart" id="c1" viewBox="0 0 680 340" role="img" aria-label="Exact match versus inference loop count: 98.5 percent at 1 loop, 100 at 2 and 4, 99.8 at 8. Token accuracy is 99.9 at 1 loop and 100 at the others."></svg>
   </div>
@@ -118,7 +123,7 @@
     <li id="ref3">David Louapre (2026). <a href="https://huggingface.co/spaces/dlouapre/looped-transformers">“Looped Transformers: Thinking twice with the same weights”.</a></li>
   </ol>
 
-  <p><a href="https://github.com/mplshassan/looping">Code on GitHub</a></p>
+  <p><a href="https://github.com/mplshassan/looping">Source on GitHub</a></p>
     </article>
   </div>
 </main>
