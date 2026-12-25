@@ -85,44 +85,55 @@ nav a { font-size: var(--body); }
     <section id="resume" tabindex="-1" hidden>
 <h2 class="sr-only">Résumé</h2>
 <div class="cols">
-<aside class="side"><ul><li><a href="#sec-education" data-jump>Education</a></li><li><a href="#sec-experience" data-jump>Experience</a></li><li><a href="#sec-skills" data-jump>Skills</a></li><li><a href="#sec-organizations" data-jump>Organizations</a></li><li><a href="/Mustafa_Hassan_Resume_2026.pdf" download>Download PDF</a></li></ul></aside>
+<aside class="side"><ul><li><a href="#sec-education" data-jump>Education</a></li><li><a href="#sec-skills" data-jump>Skills</a></li><li><a href="#sec-experience" data-jump>Experience</a></li><li><a href="#sec-organizations" data-jump>Organizations</a></li><li><a href="/Mustafa_Hassan_Resume.pdf" download>Download PDF</a></li></ul></aside>
 <div>
-      <h2 id="sec-education">Education</h2>
-      <p>University of Minnesota Twin Cities, Minneapolis, MN<br>B.S. in Data Science (Honors Program), minor in Mathematics. GPA 3.94/4.0. <span class="meta">Expected May 2028</span></p>
-      <p class="meta">Coursework: Discrete Structures &amp; Algorithms, Practice of Database Systems, Linear Algebra</p>
-
-      <h2 id="sec-experience">Experience</h2>
-      <div class="job"><div class="row"><p class="role">Healthcare Data &amp; Compliance Analyst, Sifa Care Inc.</p><span class="meta">Jun 2026 – Aug 2026</span></div><p class="sub">Minneapolis, MN</p>
-        <ul class="list">
-          <li>Validated insurance claim reports totaling hundreds of thousands of dollars in Excel to keep billing accurate and limit leakage.</li>
-          <li>Audited bi-weekly payrolls (over $1M a year) by reconciling hours worked against pay issued.</li>
-          <li>Deduplicated and merged fragmented employee records into unified profiles, supporting compliance with Minnesota Statute 245D.</li>
-        </ul>
-      </div>
-      <div class="job"><div class="row"><p class="role">IT Delivery Specialist Intern, Huntington National Bank</p><span class="meta">Sep 2024 – Jul 2025</span></div><p class="sub">Minnetonka, MN</p>
-        <ul class="list">
-          <li>Used SQL and Java to change a key loan platform data structure from one-to-one to one-to-many.</li>
-          <li>Cleaned raw data in Excel, built a Tableau dashboard, and presented it to the regional CIO.</li>
-        </ul>
-      </div>
-      <div class="job"><div class="row"><p class="role">District Representative, Hennepin County Library</p><span class="meta">Sep 2024 – Jun 2025</span></div><p class="sub">Minnetonka, MN</p>
-        <ul class="list">
-          <li>Rewrote the Patron Conduct Policy to be clearer; it is now displayed at all 41 library locations.</li>
-          <li>Gave the Capital Projects division direct feedback on patron experience issues.</li>
-        </ul>
-      </div>
-
-      <h2 id="sec-skills">Skills</h2>
-      <dl class="skills"><dt>Languages</dt><dd>Python, R, SQL, Java, JavaScript, C</dd><dt>Libraries and frameworks</dt><dd>Streamlit, Plotly, NLTK, VADER, pandas</dd><dt>Tools</dt><dd>Tableau, Excel, Git</dd></dl>
-
-      <h2 id="sec-organizations">Organizations</h2>
+<h2 id="sec-education">Education</h2>
+<div class="list-jobs">
+<div class="job"><div class="row"><p class="role">University of Minnesota Twin Cities | Minneapolis, MN</p><span class="meta">Expected May 2028</span></div>
+<p class="sub">B.S. in Data Science, Honors Program | Minor in Mathematics | GPA: 3.94/4.0</p>
+<p class="sub">Relevant Coursework: Discrete Structures &amp; Algorithms, Practice of Database Systems, Linear Algebra</p>
+</div>
+</div>
+<h2 id="sec-skills">Skills</h2>
+<dl class="skills">
+<dt>Languages</dt><dd>Python, R, SQL, Java, JavaScript, C</dd>
+<dt>Libraries &amp; Frameworks</dt><dd>Streamlit, Plotly, NLTK, VADER, pandas</dd>
+<dt>Tools &amp; Platforms</dt><dd>Tableau, Excel, Git</dd>
+</dl>
+<h2 id="sec-experience">Experience</h2>
+<div class="list-jobs">
+<div class="job"><div class="row"><p class="role">Healthcare Data &amp; Compliance Analyst</p><span class="meta">Jun 2026 - Aug 2026</span></div>
+<p class="sub">Sifa Care Inc. Minneapolis, MN</p>
+<ul class="list"><li>Conducted data validation on insurance claim detail reports totaling hundreds of thousands of dollars through Excel to ensure billing accuracy and minimize leakage.</li><li>Audited bi-weekly employee payrolls utilizing Excel spreadsheets to reconcile hours worked against pay issued for an annual payroll of $1M+.</li><li>Deduplicated and merged fragmented employee records using Excel to create unified profiles, ensuring full compliance with Minnesota Statute 245D.</li></ul>
+</div>
+<div class="job"><div class="row"><p class="role">IT Delivery Specialist Intern</p><span class="meta">Sep 2024 - Jul 2025</span></div>
+<p class="sub">Huntington National Bank Minnetonka, MN</p>
+<ul class="list"><li>Utilized SQL and Java to transform a key loan platform data structure from a one-to-one to a one-to-many relationship.</li><li>Cleaned raw data in Excel, transformed it through Tableau, and presented a completed dashboard to the regional CIO.</li></ul>
+</div>
+<div class="job"><div class="row"><p class="role">District Representative</p><span class="meta">Sep 2024 - Jun 2025</span></div>
+<p class="sub">Hennepin County Library Minnetonka, MN</p>
+<ul class="list"><li>Revamped Patron Conduct Policy to be more digestible and intuitive, resulting in its prominent display across all 41 library locations.</li><li>Provided direct feedback to the Capital Projects division about practical issues pertinent to patron experience.</li></ul>
+</div>
+<div class="job"><div class="row"><p class="role">PROJECTS github.com/mplshassan</p><span class="meta"></span></div>
+<p class="sub">Polarity | Python, Streamlit, Plotly, nba_api</p>
+<ul class="list"><li>Built a full-stack NBA analytics web app that generates polar charts to visualize player game performance</li><li>Integrated the NBA Stats API to support live and historical game data dating back to 1947, with fuzzy name matching for flexible player lookup.</li><li>Engineered dual-mode interface, Single (individual player) and Flux (dual player), normalizing stats against per-game highs to enable meaningful cross-game comparisons</li></ul>
+</div>
+<div class="job"><div class="row"><p class="role">Sentimental | Python, Streamlit, Plotly, NLTK, VADER sentimentally.streamlit.app</p><span class="meta"></span></div>
+<ul class="list"><li>Created a sentence-level sentiment analysis web app with dual input modes: free text and incremental sentence-by-sentence entry</li><li>Leveraged VADER &amp; NLTK for real-time compound scoring, visualized across sentences with an interactive Plotly chart</li></ul>
+</div>
+<div class="job"><div class="row"><p class="role">Markov Polo | JavaScript, HTML5 Canvas markov-polo.vercel.app</p><span class="meta"></span></div>
+<ul class="list"><li>Built a real-time Bayesian tracking game implementing a predict-update filter across a 484-cell probability grid, with no external math libraries</li><li>Modeled noisy distance observations with Gaussian-approximated randomness and rendered a live canvas heatmap with real-time entropy tracking</li></ul>
+</div>
+</div>
+<h2 id="sec-organizations">Organizations</h2>
 <div class="pair">
-      <div class="job"><div class="row"><p class="role">Ron Brown Scholar Program, Captain</p><span class="meta">Mar 2025 – present</span></div>
-        <p>A development program for high-achieving African-American students. Captains are chosen from the top 2–3% of applicants nationally for academics and leadership.</p>
-      </div>
-      <div class="job"><div class="row"><p class="role">Hennepin County Youth Advisory Board, Member</p><span class="meta">Sep 2025 – present</span></div>
-        <p>Represented the board at Walk to End the Silence for Human Trafficking and Exploitation Awareness Month.</p>
-      </div></div>
+<div class="job"><div class="row"><p class="role">Ron Brown Scholar Program | Captain Mar 2025 - Pres.</p><span class="meta"></span></div>
+<ul class="list"><li>Professional and personal development program for high achieving African-American students.</li><li>Top 2-3% of applicants nationally selected as captains due to their academic achievement and leadership.</li></ul>
+</div>
+<div class="job"><div class="row"><p class="role">Hennepin County | Youth Advisory Board Member Sep 2025 - Pres.</p><span class="meta"></span></div>
+<ul class="list"><li>Represented the board at Walk to End the Silence to spotlight Human Trafficking and Exploitation Awareness Month.</li></ul>
+</div>
+</div>
 </div>
 </div>
 </section>
