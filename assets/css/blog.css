@@ -136,3 +136,10 @@ figure.example pre { margin: 0; }
   .chart-actions button { background: none; border: 1px solid var(--line); color: var(--muted); padding: 6px 12px; border-radius: 6px; font-size: var(--fs-small); cursor: pointer; }
   .chart-actions button:hover { color: var(--text); border-color: var(--muted); }
   .chart-actions button:disabled { opacity: 0.4; cursor: default; }
+
+/* the blog is set in Buenard */
+.page h2, .post h1, .post h2, .post h3, .toc { font-family: var(--serif); font-weight: 400; }
+.post-row { display: block; padding: 22px 0; }
+.page .post-row h2 { font-size: var(--fs-h2); margin: 0 0 4px; }
+.post h1 { line-height: 1.15; margin: 0 0 8px; }
+.post h1 + .meta { margin: 0 0 40px; }

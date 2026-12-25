@@ -70,3 +70,12 @@ section[hidden] { display: none; }
   #projects .grid .entry:nth-child(5) { top: 72px; }
   #projects .grid.flat .entry { position: static; }
 }
+
+/* quieter weights */
+.role { font-size: var(--fs-lead); font-weight: 600; line-height: 1.4; }
+.skills dt { font-weight: 400; color: var(--muted); }
+#resume .card { padding: 28px; }
+#resume .job { margin-bottom: 1.4em; }
+#resume .job:last-child { margin-bottom: 0; }
+#resume .job ul { line-height: 1.5; margin-top: 6px; }
+#resume .job li { margin-bottom: .25em; }

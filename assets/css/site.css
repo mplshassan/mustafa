@@ -153,3 +153,11 @@ h1, h2, h3 { font-weight: 600; }
 .meta, footer, .side { font-family: var(--serif); }
 .meta { font-size: calc(var(--body) * .85); }
 .toggles-pill, .toggles-menu { border-radius: 18px; corner-shape: squircle; }
+
+/* refinement: clearer grey, even-height numbers, Nunito only around the content */
+:root { --muted: #52524d; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --muted: #b5b4ab; } }
+:root[data-theme="dark"] { --muted: #b5b4ab; }
+body { font-variant-numeric: lining-nums; }
+.lede { font-family: var(--serif); }
+footer, .toggles-pill, .toggles-menu button { font-family: var(--sans); }

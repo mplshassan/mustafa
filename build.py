@@ -10,7 +10,16 @@ SECTIONS = {"education": "Education", "experience": "Experience", "work experien
             "skills": "Skills", "technical skills": "Skills", "organizations": "Organizations",
             "leadership": "Organizations", "activities": "Organizations", "projects": None}
 MONTH = r"(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+)?20\d\d"
-DATE = re.compile(rf"\s*((?:Expected\s+)?{MONTH}(?:\s*(?:–|—|-|to)\s*(?:{MONTH}|[Pp]resent))?)\s*$")
+DATE = re.compile(rf"\s*((?:Expected\s+)?{MONTH}(?:\s*(?:–|—|-|to)\s*(?:{MONTH}|[Pp]res(?:ent\b|\.)?))?)\s*$")
+PLACE = re.compile(r"\s*[|·,]?\s*\b(?:(?:St\.|Saint|New|San|Los|Brooklyn|Eden|Maple) )?[A-Z][a-z]+, [A-Z]{2}$")
+
+def tidy(s):
+    """Website copy drops the location; the PDF keeps it."""
+    return PLACE.sub("", s).replace(" | ", " · ").strip()
+
+def when(s):
+    return re.sub(r"\b[Pp]res\b\.?", "Present", s).replace(" - ", " – ")
+
 BULLET = re.compile(r"^(?:[•●▪◦‣∙–*-]|\(cid:\d+\))\s*")
 
 def parse(path):
@@ -59,10 +68,10 @@ def render(data):
                 k, _, v = row.partition(":")
                 out.append(f"<dt>{e(k)}:</dt><dd>{{{e(v.strip())}}}</dd>" if v else f"<dt></dt><dd>{e(k)}</dd>")
             out.append("</dl>\n</div>"); continue
-        out.append(f'<div class="{"pair" if name == "Organizations" else "list-jobs"}">')
+        out.append(f'<div class="list-jobs">')
         for j in items:
-            out.append(f'<div class="job"><div class="row"><p class="role">{e(j["title"])}</p><span class="meta">{e(j["date"])}</span></div>')
-            out += [f'<p class="sub">{e(s)}</p>' for s in j["sub"]]
+            out.append(f'<div class="job"><div class="row"><p class="role">{e(tidy(j["title"]))}</p><span class="meta">{e(when(j["date"]))}</span></div>')
+            out += [f'<p class="sub">{e(tidy(s))}</p>' for s in j["sub"] if tidy(s)]
             if j["bullets"]:
                 out.append('<ul class="list">' + "".join(f"<li>{e(b)}</li>" for b in j["bullets"]) + "</ul>")
             out.append("</div>")
