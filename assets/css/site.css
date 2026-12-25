@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400..800&display=swap');
 /* fonts
    "Digits" covers only 0-9 and sits first in every stack, so all numbers are Paper Mono. */
 @font-face { font-family: 'Digits'; src: url('/assets/fonts/PaperMono.otf') format('opentype'); unicode-range: U+0030-0039; size-adjust: 90%; font-display: swap; }
@@ -12,6 +13,7 @@
 /* type scale: every size is a multiple of --body, so nothing drifts below it by accident */
 :root {
   --serif: 'Digits', 'Buenard', Georgia, serif;
+  --sans: 'Digits', 'Nunito', system-ui, sans-serif;
   --mono: 'Paper Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --body: 1.125rem;
   --fs-small: calc(var(--body) * .75);
@@ -138,3 +140,11 @@ footer .wrap { display: flex; justify-content: space-between; align-items: cente
 
 
 @media (prefers-reduced-motion: reduce) { .burger span, .toggles-pill svg { transition: none; } }
+
+/* headers */
+h1, h2, h3, .name, nav a, .lede { font-family: var(--sans); }
+h1, h2, h3 { font-weight: 600; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.row > .meta { white-space: nowrap; }
+.post-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; padding: 14px 0; }
+.post-row h2, .post-row p { margin: 0; }

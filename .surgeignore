@@ -2,3 +2,6 @@ apply_update.py
 .DS_Store
 .git
 .gitignore
+
+source/
+build.py

@@ -31,6 +31,15 @@
     if (href && href.charAt(0) === '/' && pages.indexOf(href.split(/[?#]/)[0].split('/').filter(Boolean)[0] || 'home') > -1) { e.preventDefault(); go(href); }
   });
 
+  // side pane jumps scroll in place, without touching the route
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[data-jump]') : null;
+    if (!a) return;
+    e.preventDefault();
+    var t = $(a.getAttribute('href').slice(1));
+    if (t) t.scrollIntoView();
+  });
+
   function route() {
     fixLegacyHash();
     var parts = location.pathname.replace(/\.html$/, '').split('/').filter(Boolean);

@@ -26,3 +26,26 @@ section[hidden] { display: none; }
 #resume > h2:first-of-type { margin-top: 0; }
 .role { margin: 0; font-weight: 700; }
 .job { margin-bottom: 1.6em; }
+
+/* projects and résumé: side pane plus dense content */
+#projects, #resume { max-width: 62rem; }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.side { font-family: var(--mono); font-size: var(--fs-small); }
+.side ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
+.grid, .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 0 32px; align-content: start; }
+.grid .entry { border-bottom: 0; }
+.grid .wide { grid-column: 1 / -1; }
+#resume h2:not(.sr-only) { margin: 28px 0 8px; scroll-margin-top: 24px; }
+#resume .cols > div > h2:first-child { margin-top: 0; }
+.job { margin-bottom: 1em; }
+.job p, .job ul { margin: 0; }
+.sub { color: var(--muted); }
+.skills { display: grid; grid-template-columns: max-content 1fr; gap: 4px 20px; margin: 0; }
+.skills dt { font-weight: 700; }
+.skills dd { margin: 0; }
+@media (min-width: 900px) {
+  .cols { grid-template-columns: 11rem minmax(0, 1fr); gap: 40px; }
+  .side { position: sticky; top: 24px; align-self: start; }
+  .side ul { flex-direction: column; }
+}
+@media (max-width: 500px) { .skills { grid-template-columns: 1fr; } }
