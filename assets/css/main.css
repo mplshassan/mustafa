@@ -49,3 +49,24 @@ section[hidden] { display: none; }
   .side ul { flex-direction: column; }
 }
 @media (max-width: 500px) { .skills { grid-template-columns: 1fr; } }
+
+/* squircle cards (browsers without corner-shape show rounded corners) */
+.side, #resume .card, #projects .grid .entry { border: 1px solid var(--line); border-radius: 28px; corner-shape: squircle; background: var(--bg); }
+.side { padding: 14px; }
+.side a { display: block; padding: 4px 10px; color: var(--muted); text-decoration: none; border-radius: 14px; corner-shape: squircle; }
+.side a:hover, .side a[aria-current] { color: var(--text); background: var(--line); }
+#resume .card { padding: 24px; margin-bottom: 20px; scroll-margin-top: 24px; }
+#resume .card > h2 { margin-top: 0; }
+
+/* projects: a deck where each card slides over the one before */
+#projects .grid { display: block; }
+#projects .grid .entry { padding: 24px; margin-bottom: 24px; }
+@media (min-height: 600px) and (prefers-reduced-motion: no-preference) {
+  #projects .grid { padding-bottom: 30vh; }
+  #projects .grid .entry { position: sticky; top: 24px; min-height: 17rem; margin-bottom: 18vh; box-shadow: 0 -6px 24px rgba(0, 0, 0, .08); }
+  #projects .grid .entry:nth-child(2) { top: 36px; }
+  #projects .grid .entry:nth-child(3) { top: 48px; }
+  #projects .grid .entry:nth-child(4) { top: 60px; }
+  #projects .grid .entry:nth-child(5) { top: 72px; }
+  #projects .grid.flat .entry { position: static; }
+}

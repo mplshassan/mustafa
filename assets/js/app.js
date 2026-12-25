@@ -40,6 +40,16 @@
     if (t) t.scrollIntoView();
   });
 
+  // highlight the résumé section being read
+  window.addEventListener('scroll', function () {
+    var jumps = document.querySelectorAll('a[data-jump]'), cur = 0;
+    jumps.forEach(function (a, i) {
+      var t = $(a.getAttribute('href').slice(1));
+      if (t && t.getBoundingClientRect().top < window.innerHeight / 3) cur = i;
+    });
+    jumps.forEach(function (a, i) { if (i === cur) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+  }, { passive: true });
+
   function route() {
     fixLegacyHash();
     var parts = location.pathname.replace(/\.html$/, '').split('/').filter(Boolean);
@@ -58,7 +68,14 @@
 
     // chrome.js closes the menu, effects.js redraws
     document.dispatchEvent(new Event('viewchange'));
-    if (target) target.scrollIntoView();
+    if (target) {
+      // measure with stacking off, so jumps also work for cards already stuck
+      var deck = target.parentNode;
+      deck.classList.add('flat');
+      var y = target.getBoundingClientRect().top + window.scrollY;
+      deck.classList.remove('flat');
+      window.scrollTo(0, y - (parseFloat(getComputedStyle(target).top) || 24));
+    }
     else window.scrollTo(0, 0);
     // move focus to the new section after a page change
     if (!firstRoute) $(id).focus({ preventScroll: true });

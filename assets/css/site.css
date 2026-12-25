@@ -12,8 +12,8 @@
 
 /* type scale: every size is a multiple of --body, so nothing drifts below it by accident */
 :root {
-  --serif: 'Digits', 'Buenard', Georgia, serif;
-  --sans: 'Digits', 'Nunito', system-ui, sans-serif;
+  --serif: 'Buenard', Georgia, serif;
+  --sans: 'Nunito', system-ui, sans-serif;
   --mono: 'Paper Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   --body: 1.125rem;
   --fs-small: calc(var(--body) * .75);
@@ -148,3 +148,8 @@ h1, h2, h3 { font-weight: 600; }
 .row > .meta { white-space: nowrap; }
 .post-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; padding: 14px 0; }
 .post-row h2, .post-row p { margin: 0; }
+
+/* dates and labels use the text font; mono is for code */
+.meta, footer, .side { font-family: var(--serif); }
+.meta { font-size: calc(var(--body) * .85); }
+.toggles-pill, .toggles-menu { border-radius: 18px; corner-shape: squircle; }

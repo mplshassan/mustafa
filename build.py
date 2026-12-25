@@ -19,6 +19,7 @@ def parse(path):
         for line in (l for p in pdf.pages for l in p.extract_text_lines()):
             text, x = line["text"].strip(), line["x0"]
             key = text.lower().rstrip(":")
+            if text.startswith("PROJECTS"): key = "projects"  # heading may carry a link
             if key in SECTIONS:
                 cur, bullet_x = SECTIONS[key], None
                 if cur: data.setdefault(cur, [])
@@ -49,15 +50,15 @@ def render(data):
     e = html.escape
     nav = "".join(f'<li><a href="#sec-{s.lower()}" data-jump>{s}</a></li>' for s in data)
     out = [f'<section id="resume" tabindex="-1" hidden>\n<h2 class="sr-only">Résumé</h2>\n<div class="cols">\n'
-           f'<aside class="side"><ul>{nav}<li><a href="/{OUT}" download>Download PDF</a></li></ul></aside>\n<div>']
+           f'<aside class="side"><ul>{nav}<li><a href="/projects">Projects →</a></li><li><a href="/{OUT}" download>Download PDF</a></li></ul></aside>\n<div>']
     for name, items in data.items():
-        out.append(f'<h2 id="sec-{name.lower()}">{name}</h2>')
+        out.append(f'<div class="card" id="sec-{name.lower()}">\n<h2>{name}</h2>')
         if name == "Skills":
             out.append('<dl class="skills">')
             for row in items:
                 k, _, v = row.partition(":")
-                out.append(f"<dt>{e(k)}</dt><dd>{e(v.strip())}</dd>")
-            out.append("</dl>"); continue
+                out.append(f"<dt>{e(k)}:</dt><dd>{{{e(v.strip())}}}</dd>" if v else f"<dt></dt><dd>{e(k)}</dd>")
+            out.append("</dl>\n</div>"); continue
         out.append(f'<div class="{"pair" if name == "Organizations" else "list-jobs"}">')
         for j in items:
             out.append(f'<div class="job"><div class="row"><p class="role">{e(j["title"])}</p><span class="meta">{e(j["date"])}</span></div>')
@@ -65,7 +66,7 @@ def render(data):
             if j["bullets"]:
                 out.append('<ul class="list">' + "".join(f"<li>{e(b)}</li>" for b in j["bullets"]) + "</ul>")
             out.append("</div>")
-        out.append("</div>")
+        out.append("</div>\n</div>")
     out.append("</div>\n</div>\n</section>")
     return "\n".join(out)
 
