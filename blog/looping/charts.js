@@ -86,6 +86,6 @@
       el('text', { x: x0 + w / 2, y: base + 44, 'text-anchor': 'middle', class: 'lab' }, svg, note);
     }
     panel(30, 'Parameters', [606101, 1994004], 2000000, v => Math.round(v / 1000) + 'k', '69.6% fewer in looped');
-    panel(360, 'Training time (s)', [253.2, 413.1], 420, v => v.toFixed(1), '38.7% faster in looped');
+    panel(360, 'Training time (s)', [253.2, 413.1], 420, v => v.toFixed(1), '38.7% less training time in looped');
   })();
 })();
